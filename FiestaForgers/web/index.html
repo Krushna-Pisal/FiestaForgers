@@ -35,7 +35,6 @@ a{color:var(--pri)}
 .scroll{overflow-x:auto}
 /* top bar */
 .topbar{position:sticky;top:0;z-index:30;height:56px;background:var(--sf);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 16px}
-.lights{display:flex;gap:8px;padding-right:6px}.lights i{width:12px;height:12px;border-radius:50%;display:block}
 .brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;white-space:nowrap}
 .badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:var(--ic);color:var(--onic);font-size:12px;font-weight:500;white-space:nowrap}
 .badge .ms{font-size:14px}
@@ -124,6 +123,10 @@ td small{display:block;color:var(--soft);font-family:"Source Code Pro",ui-monosp
 .chart text{font:11px "Source Code Pro",ui-monospace,monospace;fill:var(--soft)}
 .chart .lbl{font:500 12px "Instrument Sans",sans-serif}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--sf);padding:6px 9px;border-radius:6px;font-size:12px;line-height:17px;display:none;z-index:60;max-width:260px}
+/* simulation page + pop-out window */
+.card.simbar{flex-direction:row;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}.simbar .field{flex:1 1 160px;margin:0;align-items:stretch}.simbar .field select,.simbar .field input{width:100%}.simbar .btn{flex:0 0 auto;min-height:40px}
+body.solo .shell{grid-template-columns:minmax(0,1fr)}body.solo aside,body.solo #navBtn,body.solo .scrim,body.solo .solohide{display:none!important}
+body.solo main{max-width:none}
 /* simulation stage */
 .stagewrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:16px;align-items:start}
 #stage{width:100%;height:auto;display:block;background:var(--low);border:1px solid var(--line);border-radius:12px}
@@ -178,7 +181,7 @@ ul.lim{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;lin
   body.nav aside{transform:none}
   body.nav .scrim{display:block;position:fixed;inset:56px 0 0;z-index:35;background:rgb(0 0 0/.25)}
 }
-@media(max-width:760px){.g2e{grid-template-columns:minmax(0,1fr)}.lights,.topbar .badge{display:none}h1{font-size:28px;line-height:34px}.kv{font-size:28px;line-height:34px}.kv.mono{font-size:24px}
+@media(max-width:760px){.g2e{grid-template-columns:minmax(0,1fr)}.topbar .badge{display:none}h1{font-size:28px;line-height:34px}.kv{font-size:28px;line-height:34px}.kv.mono{font-size:24px}
   .card{padding:16px}.card.flush>.ch{padding:16px 16px 10px}th,td{padding-inline:10px}select,input[type=number]{font-size:16px}.radios{grid-template-columns:minmax(0,1fr)}
   .bar{grid-template-columns:minmax(0,120px) minmax(0,1fr) 52px}}
 @media(max-width:480px){.kpis{grid-template-columns:minmax(0,1fr)}}
@@ -187,7 +190,6 @@ ul.lim{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;lin
 </head>
 <body>
 <header class="topbar">
-  <div class="lights" aria-hidden="true"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
   <button class="ib" id="navBtn" type="button" aria-label="Toggle navigation" aria-expanded="false"><span class="ms" aria-hidden="true">dock_to_left</span></button>
   <div class="brand">
     <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#0F8B83"/><path d="M14 7.5V20.5M7.5 14H20.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="14" cy="14" r="9.25" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" fill="none"/></svg>
@@ -218,6 +220,7 @@ ul.lim{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;lin
     <a href="#overview"><span class="ms" aria-hidden="true">dashboard</span>Overview</a>
     <a href="#network"><span class="ms" aria-hidden="true">domain</span>Hospital Network</a>
     <a href="#training"><span class="ms" aria-hidden="true">hub</span>Federated Training</a>
+    <a href="#simulation"><span class="ms" aria-hidden="true">play_circle</span>Live Simulation</a>
     <a href="#privacy"><span class="ms" aria-hidden="true">shield_lock</span>Privacy Center</a>
     <a href="#security"><span class="ms" aria-hidden="true">verified_user</span>Security Center<span class="cnt" id="secCount" hidden></span></a>
     <a href="#analytics"><span class="ms" aria-hidden="true">monitoring</span>Model Analytics</a>
@@ -292,14 +295,6 @@ ul.lim{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;lin
     <div class="meter"><i id="tBar" style="width:0"></i></div>
     <div class="steps" id="tSteps"></div>
   </div>
-  <div class="card stagecard">
-    <div class="ch"><div><h2>Live simulation</h2><p class="sub">Every round, step by step — driven by the real simulator. Patient dots never leave their hospital; only model updates travel.</p></div>
-      <div class="acts"><label for="tSpeed" class="sub">Speed</label><select id="tSpeed" style="width:auto;min-height:36px;padding:4px 10px"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div></div>
-    <div class="stagewrap">
-      <svg id="stage" viewBox="0 0 760 440" role="img" aria-label="Animated federated round: coordinator and hospitals"></svg>
-      <div class="narr" aria-live="polite"><div class="lst" id="stageSteps"></div><div class="sum" id="stageNote"><b>Ready.</b> Choose a configuration and press Start experiment. Try adding an adversary under “Adversary” to watch a poisoned update arrive.</div></div>
-    </div>
-  </div>
   <div class="g2" style="grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)">
     <form class="card" id="tForm">
       <div><h2>Experiment configuration</h2><p class="sub">Queue a new federated run</p></div>
@@ -321,10 +316,6 @@ ul.lim{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;lin
         <div class="field"><label for="tSigma">Noise multiplier σ <span class="val" id="tSigmaV"></span></label><input type="range" id="tSigma" min="0.6" max="3" step="0.1" value="2"></div>
         <div class="field"><label for="tBudget">Budget per hospital ε <span class="val" id="tBudgetV"></span></label><input type="range" id="tBudget" min="1" max="21" step="0.5" value="6"></div>
       </div></details>
-      <details class="adv" id="tAdvBox"><summary>Adversary (optional)</summary><div>
-        <div class="field"><label for="tAttack">Inject an attack</label><select id="tAttack"><option value="none" selected>None — honest network</option><option value="poison">MediPlus poisons its update</option><option value="labelflip">MediPlus flips its labels</option><option value="noise">MediPlus sends random noise</option><option value="freerider">MediPlus free-rides</option><option value="sybil">Two fake sybil hospitals join</option></select></div>
-        <p class="sub">Pair it with Trust-weighted to watch the update get caught, or FedAvg to watch the model break.</p>
-      </div></details>
       <button class="btn p w" type="submit" id="tStart"><span class="ms" aria-hidden="true">play_arrow</span>Start experiment</button>
     </form>
     <div class="stack">
@@ -338,6 +329,37 @@ ul.lim{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;lin
       </div>
       <div class="card"><h3>Round log</h3><div class="lst" id="tLog"><p class="sub">Start an experiment to see quorum, budget and aggregation events.</p></div></div>
     </div>
+  </div>
+</section>
+
+<!-- ============================== SIMULATION -->
+<section class="view" id="v-simulation" aria-labelledby="h-simulation">
+  <div class="head">
+    <div><h1 id="h-simulation">Live Simulation</h1><p>Watch federated learning happen one step at a time. Each round is computed by the in-browser simulator, then played back so you can follow the model, the updates and any attacker.</p></div>
+    <div class="acts"><button class="btn solohide" id="simPop" type="button"><span class="ms" aria-hidden="true">open_in_new</span>Pop out</button><button class="btn" id="simPause" type="button"><span class="ms" aria-hidden="true" id="simPauseIcon">pause</span><span id="simPauseText">Pause</span></button><button class="btn d" id="simReset" type="button"><span class="ms" aria-hidden="true">stop_circle</span>Reset</button></div>
+  </div>
+  <form class="card simbar" id="simForm">
+    <div class="field"><label for="simAgg">Strategy</label><select id="simAgg"><option value="fedavg">FedAvg</option><option value="fedprox">FedProx (μ = 0.01)</option><option value="trust" selected>Trust-weighted v2</option><option value="secure_agg">Secure aggregation</option></select></div>
+    <div class="field"><label for="simAttack">Adversary</label><select id="simAttack"><option value="none">None — honest network</option><option value="poison" selected>MediPlus poisons its update</option><option value="labelflip">MediPlus flips its labels</option><option value="noise">MediPlus sends random noise</option><option value="freerider">MediPlus free-rides</option><option value="sybil">Two fake sybil hospitals join</option></select></div>
+    <div class="field"><label for="simDp">Differential privacy</label><select id="simDp"><option value="0">Off</option><option value="1.5">On · σ 1.5</option><option value="2">On · σ 2.0</option><option value="3">On · σ 3.0</option></select></div>
+    <div class="field"><label for="simRounds">Rounds</label><input type="number" id="simRounds" min="2" max="40" value="10"></div>
+    <div class="field"><label for="simSpeed">Speed</label><select id="simSpeed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+    <button class="btn p" type="submit" id="simStart"><span class="ms" aria-hidden="true">play_arrow</span>Start simulation</button>
+  </form>
+  <div class="card">
+    <div class="krow"><div class="acts"><span class="chip" id="simState">Idle</span><b id="simName">Live simulation</b></div><span class="mono sub" id="simMeta"></span></div>
+    <div class="meter"><i id="simBar" style="width:0"></i></div>
+    <div class="steps" id="simSteps"></div>
+  </div>
+  <div class="card stagecard">
+    <div class="stagewrap">
+      <svg id="stage" viewBox="0 0 760 440" role="img" aria-label="Animated federated round: coordinator and hospitals"></svg>
+      <div class="narr" aria-live="polite"><div class="rows" id="stageSteps"></div><div class="sum" id="stageNote"></div></div>
+    </div>
+  </div>
+  <div class="g2e">
+    <div class="card"><div class="ch"><h3>Global ROC-AUC</h3><span class="mono val" id="simAucV">—</span></div><svg id="simAuc" class="chart" height="150" role="img" aria-label="ROC-AUC by round"></svg><p class="sub">Held-out test population from all four hospitals; 0.5 is a coin flip.</p></div>
+    <div class="card"><h3>Round log</h3><div class="lst" id="simLog"><p class="sub">Flags, blocks and quorum events appear here.</p></div></div>
   </div>
 </section>
 
