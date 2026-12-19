@@ -123,6 +123,16 @@ td small{display:block;color:var(--soft);font-family:"Source Code Pro",ui-monosp
 .chart text{font:11px "Source Code Pro",ui-monospace,monospace;fill:var(--soft)}
 .chart .lbl{font:500 12px "Instrument Sans",sans-serif}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--sf);padding:6px 9px;border-radius:6px;font-size:12px;line-height:17px;display:none;z-index:60;max-width:260px}
+/* guided demo */
+#demo{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(680px,calc(100% - 24px));z-index:60;background:var(--sf);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 48px rgba(0,0,0,.22);padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+#demo[hidden]{display:none}
+#demo .dtop,#demo .dbtns{display:flex;align-items:center;gap:10px}#demo .dtop b{font-size:15px}
+#demo p{margin:0;font-size:14px;line-height:21px;color:var(--ink)}
+#demo .meter{height:4px;margin:0}
+.demo-hl{outline:3px solid var(--pri)!important;outline-offset:5px;border-radius:16px;scroll-margin:96px 0 240px}
+body.demo main{padding-bottom:260px}
+.btn.sm{min-height:34px;padding:4px 12px;font-size:13px}
+@media(max-width:760px){#demoBtn .dl,#demo .dkeys{display:none}#demo{padding:12px 14px}#demo p{font-size:13px;line-height:19px}}
 /* simulation page + pop-out window */
 .card.simbar{flex-direction:row;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}.simbar .field{flex:1 1 160px;margin:0;align-items:stretch}.simbar .field select,.simbar .field input{width:100%}.simbar .btn{flex:0 0 auto;min-height:40px}
 body.solo .shell{grid-template-columns:minmax(0,1fr)}body.solo aside,body.solo #navBtn,body.solo .scrim,body.solo .solohide{display:none!important}
@@ -196,10 +206,17 @@ ul.lim{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;lin
     MedFederate <span class="badge"><span class="ms" aria-hidden="true">science</span>Synthetic data</span>
   </div>
   <span class="grow"></span>
+  <button class="btn p sm solohide" id="demoBtn" type="button"><span class="ms" aria-hidden="true">slideshow</span><span class="dl">Guided demo</span></button>
   <button class="ib" id="themeBtn" type="button" aria-label="Toggle dark mode"><span class="ms" aria-hidden="true" id="themeIcon">dark_mode</span></button>
   <button class="ib" id="helpBtn" type="button" aria-label="Plain-language glossary" aria-expanded="false"><span class="ms" aria-hidden="true">help</span></button>
 </header>
 <div class="scrim" id="scrim"></div>
+<div id="demo" hidden role="dialog" aria-label="Guided demo" aria-live="polite">
+  <div class="dtop"><span class="chip info mono" id="demoStep">1 / 1</span><b id="demoTitle"></b><span class="grow"></span><button class="ib" id="demoX" type="button" aria-label="Exit guided demo"><span class="ms" aria-hidden="true">close</span></button></div>
+  <p id="demoText"></p>
+  <div class="meter"><i id="demoBar" style="width:0"></i></div>
+  <div class="dbtns"><span class="sub dkeys">← → to move · Esc to exit</span><span class="grow"></span><button class="btn" id="demoPrev" type="button"><span class="ms" aria-hidden="true">arrow_back</span>Back</button><button class="btn" id="demoPlay" type="button"><span class="ms" aria-hidden="true" id="demoPlayI">pause</span><span id="demoPlayT">Pause</span></button><button class="btn p" id="demoNext" type="button"><span id="demoNextT">Next</span><span class="ms" aria-hidden="true">arrow_forward</span></button></div>
+</div>
 <div id="help" hidden role="dialog" aria-label="Glossary">
   <div class="ch"><h2>Plain-language glossary</h2><button class="ib" id="helpClose" type="button" aria-label="Close glossary"><span class="ms" aria-hidden="true">close</span></button></div>
   <dl>
@@ -237,6 +254,7 @@ ul.lim{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;lin
   <div class="head">
     <div><h1 id="h-overview">Network Overview</h1><p>Federated heart-disease risk modelling across 4 simulated hospitals. Only model updates leave each hospital — never patient rows.</p></div>
     <div class="acts"><span class="chip ok"><span class="ms" aria-hidden="true">check_circle</span>Federation healthy · Synthetic data</span>
+      <button class="btn" id="ovDemo" type="button"><span class="ms" aria-hidden="true">slideshow</span>Start guided demo</button>
       <button class="btn p" id="ovRun" type="button"><span class="ms" aria-hidden="true">play_arrow</span>New training round</button></div>
   </div>
   <div class="kpis">

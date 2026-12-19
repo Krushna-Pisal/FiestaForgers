@@ -280,7 +280,9 @@ python web/build_data.py && python web/bundle.py # interactive website -> web/di
 **Interactive website** (`web/`): a live federation lab that trains in the browser (JavaScript port of `medfed`:
 same model, DP-SGD + RDP accountant, aggregators, trust engine, attacks) plus every result above, read from
 `web/data.json` (built from `results/`). Open `web/dist/medfederate.html` directly, or serve the folder:
-`python -m http.server --directory web`.
+`python -m http.server --directory web`. Press **Guided demo** (or open `?demo`) for a self-running tour of the
+whole story; **Live Simulation** animates each round step by step and has a pop-out window (`?solo#simulation`).
+Online copy: https://krushna-pisal.github.io/FiestaForgers/ (deployed by `.github/workflows/pages.yml` from `main`).
 **Flower / Opacus port** (needs PyTorch; kept in its own environment):
 ```bash
 py -3.12 -m venv .venv-flower

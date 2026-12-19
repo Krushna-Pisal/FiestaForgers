@@ -708,5 +708,110 @@
     try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); t.textContent = "Copied"; } catch { t.textContent = "Select and copy"; }
     setTimeout(() => t.textContent = "Copy", 1600);
   });
+  // ======================================================= GUIDED DEMO
+  // A self-running tour for presenting. Captions read their numbers from the page
+  // (which comes from results/*.json or the live simulator) — nothing is hardcoded.
+  const txt = id => ($(id)?.textContent || "").trim().replace(/\s+/g, " ");
+  const subOf = id => ($(id)?.closest(".card")?.querySelector(".sub")?.textContent || "").trim();
+  const cardOf = id => $(id)?.closest(".card") || $(id);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const simDone = () => /Complete/.test(txt("simState"));
+  function simRun(cfg) {
+    return async tok => {
+      Object.entries(cfg).forEach(([k, v]) => { $(k).value = v; });
+      $("simStart").click();
+      while (tok === dTok && !simDone()) await wait(300);
+    };
+  }
+  const DEMO = [
+    { view: "overview", sel: () => $("kAuc").closest(".kpis") || cardOf("kAuc"), title: "One model, four hospitals, zero shared records",
+      text: () => `Four simulated hospitals train one heart-disease risk model together. Only model updates leave each hospital, never patient rows. The shared model reaches ROC-AUC ${txt("kAuc")} (${txt("kGain")}). Privacy budget used: ${txt("kEps")}. Attacks contained: ${txt("kAtk")}.` },
+    { view: "network", sel: () => $("hospCards"), title: "Every hospital is different",
+      text: () => "Urban, rural, cardiac-referral and mixed populations: the data is deliberately non-IID. Drift is measured on noisy histograms only, so even this comparison shares no rows." },
+    { view: "simulation", sel: () => cardOf("stage"), title: "Watch one federated round",
+      text: () => "The coordinator broadcasts the model. Each hospital trains locally (its patient dots never leave the box), sends back only its update, and the coordinator averages the updates into a new global model.",
+      run: simRun({ simAgg: "fedavg", simAttack: "none", simDp: "0", simRounds: "2", simSpeed: "1" }),
+      after: () => `Two honest rounds: ROC-AUC ${txt("simAucV")}. Now let's attack it.` },
+    { view: "simulation", sel: () => cardOf("stage"), title: "Attack: a poisoned hospital vs plain FedAvg",
+      text: () => "MediPlus is compromised and sends a poisoned update. Look at the size of its dot. Plain FedAvg has no checks, so it averages the poison straight in.",
+      run: simRun({ simAgg: "fedavg", simAttack: "poison", simDp: "0", simRounds: "4", simSpeed: "4" }),
+      after: () => `FedAvg under attack ends at ROC-AUC ${txt("simAucV")}. The shared model is broken for all four hospitals.` },
+    { view: "simulation", sel: () => cardOf("stage"), title: "Same attack, with the trust engine",
+      text: () => "The trust engine scores every update on four signals (well-formed, consistent, sensible size, reliable over time) and down-weights, flags or quarantines it.",
+      run: simRun({ simAgg: "trust", simAttack: "poison", simDp: "0", simRounds: "4", simSpeed: "2" }),
+      after: () => `With the trust engine: ROC-AUC ${txt("simAucV")}. MediPlus was flagged and its influence shrank. A trust score is a signal for review, not proof of malice.` },
+    { view: "simulation", sel: () => cardOf("stage"), title: "Add differential privacy",
+      text: () => "With DP-SGD, each patient's gradient is clipped and Gaussian noise is added before the update leaves the hospital, so no single record stands out. The cost is tracked as ε.",
+      run: simRun({ simAgg: "trust", simAttack: "none", simDp: "1.5", simRounds: "2", simSpeed: "2" }),
+      after: () => `Still ROC-AUC ${txt("simAucV")} with noise on. Every step's privacy cost goes into a per-hospital ledger.` },
+    { view: "privacy", sel: () => cardOf("ledgerChart"), title: "Privacy budget intelligence",
+      text: () => `Each hospital has an ε budget. The ledger warns near the cap and blocks a hospital before a round would push it over. ${subOf("ledgerChart")}` },
+    { view: "privacy", sel: () => cardOf("miaBars"), title: "Does it really protect patients?",
+      text: () => "A membership-inference attack tries to tell who was in the training data; 0.5 means pure guessing. We measure it with and without DP instead of just claiming privacy." },
+    { view: "security", sel: () => cardOf("heat"), title: "Every attack against every defence",
+      text: () => "Poisoning, label flipping, free-riding, sybils and dropout, each tested against every defence over several seeds. Secure aggregation hides individual updates, so it can't spot a bad one. That's a real design tension, and we show it." },
+    { view: "analytics", sel: () => cardOf("methodBars"), title: "Does federation help?",
+      text: () => `${txt("anLead")} The gain is small on this synthetic data, and we report it as measured rather than inflating it.` },
+    { view: "consensus", sel: () => cardOf("cVer"), title: "Federated clinical consensus",
+      text: () => `Per-hospital regressions and age-group disparity are checked using shared aggregates only. Verdict: ${txt("cVer")}. This verdict changes between random seeds, and we say so. Decision support only, not a diagnosis.` },
+    { view: "governance", sel: () => cardOf("ppRows"), title: "Governance: guard, rollback, signed passport",
+      text: () => "A validation guard rejects rounds that hurt the model and rolls back. Every release gets an HMAC-signed Model Passport. Edit the metrics or swap the weights, and verification fails." },
+    { view: "about", sel: () => document.querySelector("#v-about .lim")?.closest(".card"), title: "Honest limits, and thank you",
+      text: () => "Synthetic data, simulated hospitals, simulated secure aggregation, large privacy budgets and a small federated gain, all stated up front. Everything you saw is computed: from the measured results or live in your browser." },
+  ];
+  let dIdx = -1, dPlay = true, dTimer = 0, dTok = 0, dHl = null;
+  function dRender(text) {
+    $("demoStep").textContent = `${dIdx + 1} / ${DEMO.length}`;
+    $("demoTitle").textContent = DEMO[dIdx].title;
+    $("demoText").textContent = text;
+    $("demoBar").style.width = ((dIdx + 1) / DEMO.length * 100) + "%";
+    $("demoPrev").disabled = dIdx === 0;
+    $("demoNextT").textContent = dIdx === DEMO.length - 1 ? "Finish" : "Next";
+    $("demoPlayI").textContent = dPlay ? "pause" : "play_arrow";
+    $("demoPlayT").textContent = dPlay ? "Pause" : "Auto-play";
+  }
+  const readTime = s => Math.min(16000, Math.max(7000, s.length * 55));
+  function dSchedule(ms) { clearTimeout(dTimer); if (dPlay) dTimer = setTimeout(dNext, ms); }
+  async function dGo(i) {
+    const tok = ++dTok; clearTimeout(dTimer);
+    if (DEMO[dIdx]?.run && !simDone() && txt("simState") !== "Idle") $("simReset").click();
+    dIdx = i; const st = DEMO[i];
+    if (location.hash.slice(1) !== st.view) location.hash = st.view;
+    await wait(450); if (tok !== dTok) return;
+    dHl?.classList.remove("demo-hl");
+    dHl = st.sel(); if (dHl) { dHl.classList.add("demo-hl"); dHl.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); }
+    const t = st.text(); dRender(t);
+    if (st.run) {
+      await st.run(tok); if (tok !== dTok) return;
+      const a = st.after(); dRender(a); dSchedule(readTime(a));
+    } else dSchedule(readTime(t));
+  }
+  function dNext() { if (dIdx < DEMO.length - 1) dGo(dIdx + 1); else dExit(); }
+  function dStart() {
+    if (SOLO) return;
+    dPlay = true; $("demo").hidden = false; document.body.classList.add("demo"); dGo(0);
+  }
+  function dExit() {
+    dTok++; clearTimeout(dTimer); dHl?.classList.remove("demo-hl"); dHl = null; dIdx = -1;
+    $("demo").hidden = true; document.body.classList.remove("demo");
+  }
+  $("demoBtn").onclick = dStart; $("ovDemo").onclick = dStart;
+  $("demoX").onclick = dExit;
+  $("demoNext").onclick = dNext;
+  $("demoPrev").onclick = () => dIdx > 0 && dGo(dIdx - 1);
+  $("demoPlay").onclick = () => {
+    dPlay = !dPlay; $("demoPlayI").textContent = dPlay ? "pause" : "play_arrow"; $("demoPlayT").textContent = dPlay ? "Pause" : "Auto-play";
+    const st = DEMO[dIdx], running = st?.run && !simDone();
+    if (running && ((dPlay && /Paused/.test(txt("simState"))) || (!dPlay && /Active/.test(txt("simState"))))) $("simPause").click();
+    if (dPlay && !running) dSchedule(3000); else if (!dPlay) clearTimeout(dTimer);
+  };
+  addEventListener("keydown", e => {
+    if ($("demo").hidden || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === "Escape") dExit();
+    else if (e.key === "ArrowRight") dNext();
+    else if (e.key === "ArrowLeft" && dIdx > 0) dGo(dIdx - 1);
+  });
+  if (new URLSearchParams(location.search).has("demo")) setTimeout(dStart, 600);
+
   route();
 }
