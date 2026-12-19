@@ -347,7 +347,7 @@
     /* opts: {seed, attack, attacker, scale, nSybil, defense, dp:{sigma,clip}|null, epsLimit, epochs, lr, batch} */
     constructor(opts = {}) {
       this.o = { seed: 0, attack: "none", attacker: 3, scale: 5, nSybil: 2, defense: "fedavg", dp: null,
-        epsLimit: null, epochs: 3, lr: 0.2, batch: 64, nScale: 0.6, ...opts };
+        epsLimit: null, epochs: 3, lr: 0.2, batch: 64, nScale: 0.6, mu: 0, include: null, ...opts };
       this.hospitals = makeNetwork(4, this.o.seed, this.o.nScale);
       this.test = makeCommonTest(this.o.seed);
       this.theta = initTheta(this.o.seed);
@@ -365,9 +365,10 @@
     }
     step() {
       const o = this.o, r = ++this.round, rng = RNG(seedOf(o.seed, r, 5));
-      const cfg = { epochs: o.epochs, lr: o.lr, batch: o.batch, mu: 0 }, ev = [];
+      const cfg = { epochs: o.epochs, lr: o.lr, batch: o.batch, mu: o.mu || 0 }, ev = [];
       const active = [];
       for (const h of this.hospitals) {
+        if (o.include && !o.include.includes(h.hid)) continue;
         if (o.attack === "dropout" && h.hid === o.attacker && rng.u() < 0.5) { ev.push({ hid: h.hid, event: "dropped out" }); continue; }
         if (o.dp) {
           const q = Math.min(1, o.batch / h.n), steps = o.epochs * Math.max(1, Math.round(1 / q));
@@ -420,6 +421,7 @@
       }
       if (rec.accepted) { this.theta = cand; this.lastLoss = this.valLoss(cand); }
       rec.participants = ids; rec.evil = ids.filter((_, i) => evil[i]); rec.val_loss = this.lastLoss;
+      rec.norms = Object.fromEntries(ids.map((id, i) => [id, norm(U[i])]));
       rec.auc = metrics(predict(this.theta, this.test), this.test.y).auc;
       rec.eps = Object.fromEntries(this.hospitals.map(h => [h.hid, this.ledger.eps(h.hid)]));
       this.events.push(...ev.map(e => ({ round: r, ...e })));

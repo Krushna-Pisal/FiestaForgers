@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedFederate — Security Center</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20; }
+    [hidden] { display: none !important; }
+  </style>
+  <script>
+    try {
+      if (localStorage.getItem('medfederate-theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- macOS-inspired Top Title Bar -->
+    <header class="sticky top-0 z-30 h-14 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant px-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="hidden sm:flex items-center gap-2 pr-2" aria-hidden="true">
+          <svg width="52" height="12" viewBox="0 0 52 12" fill="none">
+            <circle cx="6" cy="6" r="5.5" fill="#FF5F57" stroke="#E0443E" stroke-width="0.5"/>
+            <circle cx="26" cy="6" r="5.5" fill="#FEBC2E" stroke="#D89E24" stroke-width="0.5"/>
+            <circle cx="46" cy="6" r="5.5" fill="#28C840" stroke="#1AAB29" stroke-width="0.5"/>
+          </svg>
+        </div>
+        <button id="sidebar-toggle" type="button" aria-label="Toggle navigation sidebar" aria-expanded="true" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dock_to_left</span>
+        </button>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true" class="shrink-0">
+            <rect width="28" height="28" rx="7" fill="#0F8B83"/>
+            <path d="M14 7.5V20.5M7.5 14H20.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="14" cy="14" r="9.25" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.2"/>
+          </svg>
+          <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface truncate">MedFederate</span>
+          <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-info-container dark:bg-dark-info-container text-light-on-info-container dark:text-dark-on-info-container font-label text-label-sm">
+            <span class="material-symbols-outlined text-[13px]" aria-hidden="true">science</span>
+            Demo Data
+          </span>
+        </div>
+      </div>
+
+      <div class="flex-1 max-w-md hidden md:block">
+        <label for="global-search" class="sr-only">Search hospitals, rounds, models</label>
+        <div class="relative flex items-center">
+          <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+          <input id="global-search" type="search" placeholder="Search hospitals, rounds, models…" class="w-full pl-9 pr-12 py-1.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary"/>
+          <span class="absolute right-2.5 px-1.5 py-0.5 rounded-sm bg-light-surface dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">⌘K</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" aria-label="Notifications: 2 unread alerts" class="relative inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-light-warning dark:bg-dark-warning" aria-hidden="true"></span>
+        </button>
+        <button id="theme-toggle" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[20px]" id="theme-icon" aria-hidden="true">dark_mode</span>
+        </button>
+        <button type="button" aria-label="Help" class="inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">help</span>
+        </button>
+        <div class="h-5 w-px bg-light-outline-variant dark:bg-dark-outline-variant mx-1 hidden sm:block" aria-hidden="true"></div>
+        <button type="button" aria-label="User profile: Dr. Elena Vance, Network Admin" class="inline-flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="w-7 h-7 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center font-label text-label-sm">EV</span>
+          <span class="hidden lg:flex flex-col items-start text-left">
+            <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface leading-tight">Dr. Elena Vance</span>
+            <span class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant leading-tight">Network Admin</span>
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <div class="flex-1 flex min-w-0">
+      <!-- Left Sidebar -->
+      <aside id="app-sidebar" aria-label="Primary navigation" class="w-60 shrink-0 bg-light-surface-container-low dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant p-3 flex flex-col justify-between gap-6 hidden lg:flex">
+        <nav class="flex flex-col gap-1">
+          <a href="../overview/Overview.html" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="#hospital-network" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">domain</span>
+            <span>Hospital Network</span>
+          </a>
+          <a href="../federated-training/FederatedTraining.html" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">hub</span>
+            <span>Federated Training</span>
+          </a>
+          <a href="../privacy-center/PrivacyCenter.html" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">shield_lock</span>
+            <span>Privacy Center</span>
+          </a>
+          <a href="../security-center/SecurityCenter.html" aria-current="page" class="flex items-center justify-between gap-2 px-3 py-2 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-lg">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">verified_user</span>
+              <span>Security Center</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded-full bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container font-label text-label-sm tabular-nums">1</span>
+          </a>
+          <a href="#model-analytics" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">analytics</span>
+            <span>Model Analytics</span>
+          </a>
+          <a href="#clinical-consensus" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">clinical_notes</span>
+            <span>Clinical Consensus</span>
+          </a>
+          <a href="#model-governance" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">history_edu</span>
+            <span>Model Governance</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+
+        <div class="p-3 rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-1.5">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[16px] text-healthcare-teal" aria-hidden="true">lock</span>
+            <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Zero Raw Records Shared</span>
+          </div>
+          <p class="text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Simulated federation environment. Connect live hospital APIs in Settings.
+          </p>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 min-w-0 p-gutter-lg max-w-[1440px] mx-auto w-full flex flex-col gap-section">
+
+        <!-- Heading -->
+        <section class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">
+              Security Center
+            </h1>
+            <p class="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+              Client trust scoring, robust aggregation defenses, membership inference audits, and safe attack simulation (Demo Data).
+            </p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-sm shrink-0">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">verified_user</span>
+            Krum + Trimmed Mean Active
+          </span>
+        </section>
+
+        <!-- Security Metrics Row -->
+        <section aria-label="Security metrics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+          <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-5 shadow-sm flex flex-col justify-between gap-2">
+            <h2 class="font-title text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Robust Aggregation</h2>
+            <p class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Trimmed Mean</p>
+            <p class="text-body-sm text-light-success dark:text-dark-success">Byzantine tolerance: 1 / 4 nodes</p>
+          </article>
+
+          <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-5 shadow-sm flex flex-col justify-between gap-2">
+            <h2 class="font-title text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Membership Inference</h2>
+            <p class="font-display text-display-lg font-mono tabular-nums text-light-on-surface dark:text-dark-on-surface">0.018</p>
+            <p class="text-body-sm text-light-success dark:text-dark-success">Attack advantage (&lt; 0.05 safe)</p>
+          </article>
+
+          <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-5 shadow-sm flex flex-col justify-between gap-2">
+            <h2 class="font-title text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant">False Positive Rate</h2>
+            <p class="font-display text-display-lg font-mono tabular-nums text-light-on-surface dark:text-dark-on-surface">2.1%</p>
+            <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">FN Rate: 0.4% (Demo Data)</p>
+          </article>
+
+          <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-5 shadow-sm flex flex-col justify-between gap-2">
+            <h2 class="font-title text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Suspicious Updates</h2>
+            <p class="font-display text-display-lg font-mono tabular-nums text-light-warning dark:text-dark-warning">1</p>
+            <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Node-03 gradient norm clipped</p>
+          </article>
+        </section>
+
+        <!-- Client Trust Assessment & Safe Attack Laboratory -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <!-- Client Trust Table (7 cols) -->
+          <article class="xl:col-span-7 bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-lg shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between">
+              <div>
+                <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Client Trust Assessment</h2>
+                <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Cosine similarity &amp; norm anomaly scoring per round</p>
+              </div>
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Round 14</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+                    <th scope="col" class="px-6 py-3 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Hospital Node</th>
+                    <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">Trust Score</th>
+                    <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">Cosine Sim.</th>
+                    <th scope="col" class="px-6 py-3 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Defense Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                  <tr>
+                    <td class="px-6 py-3.5 font-medium text-body-sm">Mercy General (Node-01)</td>
+                    <td class="px-4 py-3.5 text-right font-mono text-mono-sm tabular-nums text-light-success dark:text-dark-success">98 / 100</td>
+                    <td class="px-4 py-3.5 text-right font-mono text-mono-sm tabular-nums">0.974</td>
+                    <td class="px-6 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-sm">Accepted</span></td>
+                  </tr>
+                  <tr>
+                    <td class="px-6 py-3.5 font-medium text-body-sm">Pacific Crest (Node-02)</td>
+                    <td class="px-4 py-3.5 text-right font-mono text-mono-sm tabular-nums text-light-success dark:text-dark-success">96 / 100</td>
+                    <td class="px-4 py-3.5 text-right font-mono text-mono-sm tabular-nums">0.961</td>
+                    <td class="px-6 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-sm">Accepted</span></td>
+                  </tr>
+                  <tr>
+                    <td class="px-6 py-3.5 font-medium text-body-sm">St. Jude Regional (Node-03)</td>
+                    <td class="px-4 py-3.5 text-right font-mono text-mono-sm tabular-nums text-light-warning dark:text-dark-warning">74 / 100</td>
+                    <td class="px-4 py-3.5 text-right font-mono text-mono-sm tabular-nums">0.812</td>
+                    <td class="px-6 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container font-label text-label-sm">Clipped &amp; Downweighted</span></td>
+                  </tr>
+                  <tr>
+                    <td class="px-6 py-3.5 font-medium text-body-sm">Northstar Clinical (Node-04)</td>
+                    <td class="px-4 py-3.5 text-right font-mono text-mono-sm tabular-nums text-light-success dark:text-dark-success">97 / 100</td>
+                    <td class="px-4 py-3.5 text-right font-mono text-mono-sm tabular-nums">0.968</td>
+                    <td class="px-6 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-sm">Accepted</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <!-- Safe Simulated Attack Laboratory (5 cols) -->
+          <article class="xl:col-span-5 bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-6 shadow-sm flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Poisoning Attack Laboratory</h2>
+                <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Isolated sandbox — never touches production weights</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-light-info-container dark:bg-dark-info-container text-light-on-info-container dark:text-dark-on-info-container font-label text-label-sm">Simulation Mode</span>
+            </div>
+
+            <div class="flex flex-col gap-3">
+              <label for="attack-type" class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">Simulated Threat Vector</label>
+              <select id="attack-type" class="w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-body-md px-3 py-2">
+                <option>Label-Flip Poisoning (1 Malicious Client)</option>
+                <option>Sign-Flip Gradient Scaling (Byzantine)</option>
+                <option>Backdoor Trigger Injection</option>
+              </select>
+            </div>
+
+            <button
+              id="run-sim-btn"
+              type="button"
+              class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
+            >
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">science</span>
+              <span>Run Isolated Simulation</span>
+            </button>
+
+            <div id="sim-result" class="p-3.5 rounded bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container text-body-sm flex flex-col gap-1">
+              <p class="font-medium">Last Sandbox Result: Defense Held (99.2% Accuracy Retained)</p>
+              <p>Trimmed Mean rejected the poisoned update from simulated Node-X within 1 round.</p>
+            </div>
+          </article>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const themeBtn = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+      const sidebarToggle = document.getElementById('sidebar-toggle');
+      const sidebar = document.getElementById('app-sidebar');
+      const runSimBtn = document.getElementById('run-sim-btn');
+      const simResult = document.getElementById('sim-result');
+
+      function syncThemeIcon() {
+        const isDark = document.documentElement.classList.contains('dark');
+        if (themeIcon) themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+      }
+      syncThemeIcon();
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          document.documentElement.classList.toggle('dark');
+          const isDark = document.documentElement.classList.contains('dark');
+          try { localStorage.setItem('medfederate-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+          syncThemeIcon();
+        });
+      }
+
+      if (sidebarToggle && sidebar) {
+        sidebarToggle.addEventListener('click', function () {
+          const isHidden = sidebar.classList.contains('hidden');
+          sidebar.classList.toggle('hidden', !isHidden);
+          sidebar.classList.toggle('flex', isHidden);
+          sidebarToggle.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+        });
+      }
+
+      if (runSimBtn && simResult) {
+        runSimBtn.addEventListener('click', function () {
+          simResult.innerHTML = '<p class="font-medium">Sandbox Run Complete: Attack Mitigated (0.004 AUC impact)</p><p>Byzantine update quarantined before global aggregation.</p>';
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -4,275 +4,477 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MedFederate</title>
-<meta name="claude:search" content="An interactive federated-learning lab where four simulated hospitals train a heart-disease risk model without sharing patient rows. Visitors pick an attack, a defence and a privacy budget, run the federation live in the browser and watch trust scores, privacy spend and accuracy change. Below it, charts and tables report the measured results of the full experiments. Pharmacy-label styling in emerald, pale pink and black.">
+<meta name="claude:search" content="A federated-learning control centre for four simulated hospitals that train a heart-disease risk model without sharing patient rows. Run training, privacy and poisoning-attack simulations live in the browser, and browse measured results on overview, training, privacy, security, analytics, consensus and governance pages. Styled as a clean macOS-like healthcare dashboard in teal and grey with a sidebar, metric cards and charts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..500,0..1&display=block" rel="stylesheet">
+<script>try{const t=localStorage.getItem("medfederate-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 :root{color-scheme:light dark;
-  --bg:light-dark(#ffffff,#04140d);--ink:light-dark(#111111,#e6f3ec);--soft:light-dark(#5b615e,#9fb8ab);
-  --em:#00a86b;--em-ink:light-dark(#00754a,#3fd39a);--emfield:light-dark(#00a86b,#063d27);--onem:light-dark(#ffffff,#e6f3ec);
-  --pink:light-dark(#ffd6e0,#2b1620);--pinkink:light-dark(#8a1238,#ffb3c6);
-  --line:light-dark(#111111,#cfe6da);--rule:light-dark(#e4e7e5,#163526);--card:light-dark(#ffffff,#0a1f15);
-  --ok:#00a86b;--dw:#d99a00;--flag:#e8590c;--bad:#d0021b}
+  --bg:light-dark(#f5f5f7,#141517);--sf:light-dark(#ffffff,#1c1d20);--low:light-dark(#f9f9fb,#18191c);--cont:light-dark(#f2f2f5,#24262a);--high:light-dark(#e8e8ed,#2c2e33);
+  --ink:light-dark(#1d1d1f,#f2f2f7);--soft:light-dark(#525258,#a1a1a6);--outl:light-dark(#86868b,#6e6e73);--line:light-dark(#d2d2d7,#383a3f);
+  --pri:light-dark(#006761,#54bbb2);--onpri:light-dark(#ffffff,#003733);--pc:light-dark(#e0f2f1,#0f3d39);--onpc:light-dark(#003733,#b2fff6);--teal:#0f8b83;
+  --info:light-dark(#0a66c2,#58a6ff);--ic:light-dark(#e8f2fc,#142b47);--onic:light-dark(#084282,#cfe6ff);
+  --ok:light-dark(#047857,#34d399);--okc:light-dark(#e6f6f0,#0f3528);--onokc:light-dark(#064e3b,#a7f3d0);
+  --warn:light-dark(#b45309,#fbbf24);--wc:light-dark(#fef3c7,#3b280e);--onwc:light-dark(#78350f,#fde68a);
+  --err:light-dark(#ba1a1a,#ff6b6b);--ec:light-dark(#fee2e2,#3f1517);--onec:light-dark(#7f1d1d,#fecaca);
+  --s2:light-dark(#7a5af8,#a993ff);--s3:light-dark(#c2410c,#fb923c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-h1,h2,h3{font-weight:800;line-height:1.05;margin:0 0 .4em}
-h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,38px)}h3{font-size:19px;line-height:1.2}
-p{margin:0 0 1em;max-width:68ch}
-a{color:inherit}
-.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(4vw,16px)}
-.wrap{max-width:1240px;margin-inline:auto}
-.scroll{overflow-x:auto}pre{overflow-x:auto}code{overflow-wrap:anywhere}
-html{scroll-padding-top:64px}
-/* header */
-.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
-.top .wrap{display:flex;align-items:center;gap:20px;padding:10px max(4vw,16px)}
-.brand{font-weight:800;font-size:20px;display:flex;align-items:center;gap:10px;flex:none}
-.brand i{display:inline-block;width:22px;height:22px;background:var(--em);border-radius:5px;position:relative}
-.brand i::before,.brand i::after{content:"";position:absolute;background:#fff;left:9px;top:4px;width:4px;height:14px;border-radius:1px}
-.brand i::after{left:4px;top:9px;width:14px;height:4px}
-nav.scroll{display:flex;gap:4px;white-space:nowrap;scrollbar-width:none}nav.scroll::-webkit-scrollbar{display:none}
-nav a{text-decoration:none;padding:10px 10px;border-radius:6px;font-weight:500;font-size:15px;flex:none}
-nav a:hover,nav a:focus-visible{background:var(--pink);outline:none}
-/* lab */
-.lab{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);border-bottom:2px solid var(--line)}
-.ctl{background:var(--emfield);color:var(--onem);padding:clamp(20px,3vw,36px) max(3vw,16px)}
-.ctl p{color:var(--onem);opacity:.92}
-.ctl label{display:block;font-weight:700;font-size:14px;margin:14px 0 4px}
-select,input[type=range]{width:100%}
-select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:2px solid #111;border-radius:6px;background:#fff;color:#111}
-input[type=range]{accent-color:#111;height:28px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.val{font-variant-numeric:tabular-nums;font-weight:700}
-button{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border:2px solid #111;border-radius:6px;background:#fff;color:#111;cursor:pointer}
-button.go{background:#111;color:#fff}
-button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--pinkink);outline-offset:2px}
-button:disabled{opacity:.5;cursor:default}
-.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.presets button{min-height:36px;padding:4px 10px;font-size:14px;font-weight:500;background:transparent;color:var(--onem);border-color:var(--onem)}
-.check{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;margin-top:14px}
-.check input{width:22px;height:22px;accent-color:#111}
-.stage{padding:clamp(16px,2.5vw,30px) max(3vw,16px);display:grid;gap:14px;align-content:start}
-.readout{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:baseline}
-.readout b{font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1;min-width:3.2ch;display:inline-block}
-.readout span{color:var(--soft);font-size:14px;display:block}
-#net{width:100%;height:auto;display:block}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/20px "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{margin:0;font-weight:600}
+h1{font-size:34px;line-height:40px;letter-spacing:-.5px}
+h2{font-size:18px;line-height:24px;letter-spacing:-.2px}
+h3{font-size:15px;line-height:20px}
+p{margin:0}
+a{color:var(--pri)}
+.mono{font-family:"Source Code Pro",ui-monospace,Consolas,monospace;font-weight:500}
+.ms{font-family:"Material Symbols Outlined";font-weight:400;font-style:normal;display:inline-block;width:1em;height:1em;line-height:1;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:middle;font-size:19px;font-variation-settings:'FILL' 0,'wght' 400,'opsz' 20;flex:none}
+.sub{color:var(--soft);font-size:13px;line-height:18px}
+.scroll{overflow-x:auto}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;height:56px;background:var(--sf);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 16px}
+.lights{display:flex;gap:8px;padding-right:6px}.lights i{width:12px;height:12px;border-radius:50%;display:block}
+.brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;white-space:nowrap}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:var(--ic);color:var(--onic);font-size:12px;font-weight:500;white-space:nowrap}
+.badge .ms{font-size:14px}
+.grow{flex:1}
+.ib{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:var(--soft);cursor:pointer}
+.ib:hover{background:var(--cont)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+/* shell */
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100% - 56px)}
+aside{background:var(--low);border-right:1px solid var(--line);padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto}
+aside nav{display:flex;flex-direction:column;gap:2px}
+aside nav a{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;color:var(--soft);text-decoration:none;font-size:13px;font-weight:500;min-height:36px}
+aside nav a:hover{background:var(--cont);color:var(--ink)}
+aside nav a[aria-current=page]{background:var(--pc);color:var(--onpc)}
+aside nav a .cnt{margin-left:auto;background:var(--wc);color:var(--onwc);border-radius:99px;padding:0 7px;font-size:12px}
+.zero{border:1px solid var(--line);background:var(--sf);border-radius:12px;padding:12px;font-size:12px;line-height:16px;color:var(--soft)}
+.zero b{display:flex;gap:6px;align-items:center;color:var(--ink);font-weight:500;margin-bottom:4px}.zero .ms{font-size:15px;color:var(--ok)}
+main{padding:24px clamp(16px,2.5vw,32px) 48px;max-width:1320px;width:100%}
+.view{display:none;flex-direction:column;gap:24px}.view.on{display:flex}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.head p{color:var(--soft);font-size:15px;line-height:22px;margin-top:4px;max-width:72ch}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* cards */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:12px}
+.card.flush{padding:0;overflow:hidden}
+.card.flush>.ch{padding:20px 24px 12px}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ch .ms{color:var(--teal);font-size:20px}
+.kv{font-size:34px;line-height:40px;font-weight:600;letter-spacing:-.5px}
+.kv.mono{font-size:30px;letter-spacing:0}
+.krow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:16px;align-items:start}
+.g2e{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:16px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;font-size:12px;line-height:18px;font-weight:500;white-space:nowrap;background:var(--cont);color:var(--soft)}
+.chip .ms{font-size:14px}
+.chip.ok,.chip.accept{background:var(--okc);color:var(--onokc)}
+.chip.info{background:var(--ic);color:var(--onic)}
+.chip.warn,.chip.downweight{background:var(--wc);color:var(--onwc)}
+.chip.err,.chip.quarantine,.chip.flag{background:var(--ec);color:var(--onec)}
+.chip.pri{background:var(--pc);color:var(--onpc)}
+.chip.evil{background:var(--ink);color:var(--sf)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--sf);color:var(--ink);font-weight:500;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{background:var(--cont)}
+.btn.p{background:var(--pri);border-color:var(--pri);color:var(--onpri)}.btn.p:hover{filter:brightness(1.08)}
+.btn.d{background:var(--ec);border-color:transparent;color:var(--onec)}
+.btn.w{width:100%}
+.btn:disabled{opacity:.5;cursor:default}
+.btn .ms{font-size:18px}
+.sum{background:var(--low);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:13px;line-height:19px}
+.sum b{font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--soft)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:16px;height:0;border-top:2px solid}
+.legend i.dash{border-top-style:dashed}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-weight:500;color:var(--soft);font-size:12px;text-align:left;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--low);white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right}
+td.n{font-family:"Source Code Pro",ui-monospace,monospace;font-weight:500}
+td small{display:block;color:var(--soft);font-family:"Source Code Pro",ui-monospace,monospace;font-size:12px}
+/* bars */
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:13px}
+.bar .tr{height:8px;background:var(--cont);border-radius:99px;overflow:hidden}
+.bar .fl{height:100%;background:var(--outl);border-radius:99px}
+.bar .fl.em{background:var(--pri)}.bar .fl.pk{background:var(--warn)}.bar .fl.bad{background:var(--err)}
+.bar b{text-align:right;font-family:"Source Code Pro",ui-monospace,monospace;font-weight:500}
+.meter{height:8px;background:var(--cont);border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;background:var(--pri);border-radius:99px;transition:width .3s}
+.rows{display:flex;flex-direction:column}
+.rows>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.rows>div:first-child{border-top:0}
+.rows small{display:block;color:var(--soft);font-size:12px}
+.lst{display:flex;flex-direction:column;gap:8px}
+.ev{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:13px;line-height:18px}
+.ev .ms{font-size:18px}
+.ev.warn{background:var(--wc);color:var(--onwc);border-color:transparent}
+.ev.ok .ms{color:var(--ok)}.ev.err .ms{color:var(--err)}.ev.info .ms{color:var(--info)}
+.ev small{display:block;color:var(--soft);font-size:12px}.ev.warn small{color:inherit;opacity:.85}
+/* charts */
 .chart{width:100%;display:block;overflow:visible}
-.chart text{font:13px "Schibsted Grotesk",system-ui,sans-serif;fill:var(--soft)}
-.chart .lbl{fill:var(--ink);font-weight:700}
-.strip{background:var(--pink);padding:clamp(16px,2.5vw,28px) max(4vw,16px);border-bottom:2px solid var(--line)}
-.strip .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
-th{font-size:14px;color:var(--soft);font-weight:500}
-.strip th,.strip td{border-color:light-dark(#f2b8c8,#4a2533)}
-.chip{display:inline-block;padding:1px 8px;border-radius:99px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
-.chip.accept{background:var(--ok)}.chip.downweight{background:var(--dw);color:#111}.chip.flag{background:var(--flag)}.chip.quarantine{background:var(--bad)}
-.chip.evil{background:#111}
-.log{font-size:14px;max-height:220px;overflow:auto;margin:0;padding-left:18px}
-.note{font-size:14px;color:var(--soft)}
-/* results */
-.alt{background:var(--pink)}
-.alt .note,.alt th{color:light-dark(#6b3a4a,#d9a2b3)}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(20px,3vw,40px);align-items:start}
-.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:24px}
-.big{font-size:clamp(34px,5vw,52px);font-weight:800;line-height:1}
-.fig{border-top:2px solid var(--line);padding-top:12px}
-.bars{display:grid;gap:6px}
-.bar{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:14px}
-.bar .tr{height:18px;background:var(--rule);border-radius:3px;overflow:hidden}
-.bar .fl{height:100%;background:var(--ink);border-radius:3px}
-.bar .fl.em{background:var(--em)}.bar .fl.pk{background:var(--pinkink)}
-.bar b{text-align:right;font-variant-numeric:tabular-nums}
-.heat td{text-align:center;font-weight:700;font-size:14px}
-.heat td:first-child{text-align:left;font-weight:500}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px}
-.emband{background:var(--emfield);color:var(--onem)}
-.emband .note{color:var(--onem);opacity:.85}
-ul.lim{padding-left:20px;max-width:80ch}ul.lim li{margin-bottom:.6em}
-pre{background:light-dark(#f3f5f4,#0a1f15);padding:14px;border-radius:6px;font-size:14px;border:1px solid var(--rule)}
-footer{border-top:2px solid var(--line)}
-@media(max-width:860px){.lab{grid-template-columns:minmax(0,1fr)}.strip .wrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.bar{grid-template-columns:minmax(0,110px) minmax(0,1fr) 56px}
-  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}
-  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
-  .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}
-  .stack td:empty{display:none}}
+.chart text{font:11px "Source Code Pro",ui-monospace,monospace;fill:var(--soft)}
+.chart .lbl{font:500 12px "Instrument Sans",sans-serif}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--sf);padding:6px 9px;border-radius:6px;font-size:12px;line-height:17px;display:none;z-index:60;max-width:260px}
+/* training */
+.steps{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:13px}
+.steps span{display:flex;align-items:center;gap:6px;color:var(--soft)}
+.steps span.done{color:var(--ok)}.steps span.now{color:var(--info);font-weight:500}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>label,.flabel{font-size:13px;font-weight:500}
+select,input[type=number]{min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--sf);width:100%}
+input[type=range]{width:100%;accent-color:var(--pri);height:24px}
+.radios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.radio{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--low);cursor:pointer;font-size:13px;line-height:18px}
+.radio input{margin:2px 0 0;accent-color:var(--pri);width:16px;height:16px;flex:none}
+.radio small{display:block;color:var(--soft);font-size:12px;line-height:16px}
+.radio:has(input:checked){border:2px solid var(--pri);background:var(--pc);padding:9px 11px}
+.checks{display:flex;flex-direction:column;gap:6px}
+.chk{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--low);cursor:pointer;font-size:13px;min-height:40px}
+.chk input{width:18px;height:18px;accent-color:var(--pri);margin:0;flex:none}
+.chk .mono{margin-left:auto;color:var(--soft);font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+details.adv{border:1px solid var(--line);border-radius:8px;background:var(--low)}
+details.adv summary{padding:10px 12px;cursor:pointer;font-size:13px;font-weight:500}
+details.adv>div{padding:4px 12px 12px;display:flex;flex-direction:column;gap:10px}
+.val{font-family:"Source Code Pro",ui-monospace,monospace;color:var(--pri)}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{min-height:32px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--sf);font-size:12px;cursor:pointer}
+.presets button:hover{background:var(--pc);border-color:var(--pri)}
+.result{border-radius:10px;padding:12px 14px;font-size:13px;line-height:19px}
+.result.ok{background:var(--okc);color:var(--onokc)}.result.bad{background:var(--ec);color:var(--onec)}.result.idle{background:var(--low);border:1px solid var(--line);color:var(--soft)}
+.result b{display:block;font-weight:600;margin-bottom:2px}
+#net{width:100%;height:auto;display:block}
+.heat td{text-align:center;font-family:"Source Code Pro",ui-monospace,monospace;font-weight:500;font-size:12px;padding:9px 6px}
+.heat td:first-child{text-align:left;font-family:inherit;font-weight:500;padding-left:24px;white-space:nowrap}
+.heat th{text-align:center;padding-inline:6px}.heat th:first-child{text-align:left;padding-left:24px}
+pre{margin:0;background:var(--low);border:1px solid var(--line);border-radius:8px;padding:12px;font:12px/18px "Source Code Pro",ui-monospace,monospace;overflow:auto;max-height:320px}
+ul.lim{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;line-height:21px;font-size:14px}
+/* help popover */
+#help{position:fixed;top:64px;right:16px;z-index:50;width:min(420px,calc(100vw - 32px));max-height:calc(100vh - 80px);overflow:auto;background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:16px 20px;box-shadow:0 12px 40px rgb(0 0 0/.18)}
+#help dl{margin:8px 0 0;display:grid;gap:10px}#help dt{font-weight:600}#help dd{margin:0;color:var(--soft);font-size:13px;line-height:19px}
+.scrim{display:none}
+@media(max-width:1180px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:1024px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  aside{position:fixed;left:0;top:56px;z-index:40;width:260px;transform:translateX(-105%);transition:transform .2s cubic-bezier(.2,0,0,1);box-shadow:0 8px 30px rgb(0 0 0/.2)}
+  body.nav aside{transform:none}
+  body.nav .scrim{display:block;position:fixed;inset:56px 0 0;z-index:35;background:rgb(0 0 0/.25)}
+}
+@media(max-width:760px){.g2e{grid-template-columns:minmax(0,1fr)}.lights,.topbar .badge{display:none}h1{font-size:28px;line-height:34px}.kv{font-size:28px;line-height:34px}.kv.mono{font-size:24px}
+  .card{padding:16px}.card.flush>.ch{padding:16px 16px 10px}th,td{padding-inline:10px}select,input[type=number]{font-size:16px}.radios{grid-template-columns:minmax(0,1fr)}
+  .bar{grid-template-columns:minmax(0,120px) minmax(0,1fr) 52px}}
+@media(max-width:480px){.kpis{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <div class="brand"><i aria-hidden="true"></i>MedFederate</div>
-  <nav class="scroll" aria-label="Sections">
-    <a href="#lab">Live lab</a><a href="#federation">Federation</a><a href="#privacy">Privacy</a>
-    <a href="#security">Security</a><a href="#consensus">Consensus</a><a href="#governance">Governance</a>
-    <a href="#deployment">Deployment</a><a href="#limits">Limits</a><a href="#run">Run it</a>
+<header class="topbar">
+  <div class="lights" aria-hidden="true"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+  <button class="ib" id="navBtn" type="button" aria-label="Toggle navigation" aria-expanded="false"><span class="ms" aria-hidden="true">dock_to_left</span></button>
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#0F8B83"/><path d="M14 7.5V20.5M7.5 14H20.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="14" cy="14" r="9.25" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" fill="none"/></svg>
+    MedFederate <span class="badge"><span class="ms" aria-hidden="true">science</span>Synthetic data</span>
+  </div>
+  <span class="grow"></span>
+  <button class="ib" id="themeBtn" type="button" aria-label="Toggle dark mode"><span class="ms" aria-hidden="true" id="themeIcon">dark_mode</span></button>
+  <button class="ib" id="helpBtn" type="button" aria-label="Plain-language glossary" aria-expanded="false"><span class="ms" aria-hidden="true">help</span></button>
+</header>
+<div class="scrim" id="scrim"></div>
+<div id="help" hidden role="dialog" aria-label="Glossary">
+  <div class="ch"><h2>Plain-language glossary</h2><button class="ib" id="helpClose" type="button" aria-label="Close glossary"><span class="ms" aria-hidden="true">close</span></button></div>
+  <dl>
+    <dt>Federated learning</dt><dd>Each hospital trains the model on its own patients and sends back only the change to the model. Patient rows never leave the hospital.</dd>
+    <dt>ROC-AUC</dt><dd>How well the model ranks at-risk patients above others: 0.5 is a coin flip, 1.0 is perfect.</dd>
+    <dt>FedAvg / FedProx</dt><dd>FedAvg averages the hospitals' updates, weighted by size. FedProx adds a pull towards the shared model so very different hospitals don't drift apart.</dd>
+    <dt>Differential privacy (ε, δ, σ)</dt><dd>Noise (σ) is added to training so no single patient's record noticeably changes the model. ε measures the privacy spent — lower is stronger; δ is the small chance the guarantee fails.</dd>
+    <dt>Privacy ledger</dt><dd>Keeps each hospital's running ε total and blocks a hospital before a round would take it over its budget.</dd>
+    <dt>Trust score</dt><dd>Combines four signals per update — well-formed, consistent with others, sensible size, reliable over time — to accept, down-weight, flag or quarantine it. A signal for review, never proof of malice.</dd>
+    <dt>Secure aggregation</dt><dd>Updates are masked so the coordinator sees only their sum. Here it is simulated.</dd>
+    <dt>Membership inference</dt><dd>An attack that guesses whether a given patient was in the training data. An attack AUC near 0.5 means it is guessing.</dd>
+    <dt>Drift (PSI)</dt><dd>How different one hospital's patient mix is from the network, computed on noisy histograms only.</dd>
+  </dl>
+</div>
+<div class="shell">
+<aside id="side" aria-label="Primary navigation">
+  <nav id="nav">
+    <a href="#overview"><span class="ms" aria-hidden="true">dashboard</span>Overview</a>
+    <a href="#network"><span class="ms" aria-hidden="true">domain</span>Hospital Network</a>
+    <a href="#training"><span class="ms" aria-hidden="true">hub</span>Federated Training</a>
+    <a href="#privacy"><span class="ms" aria-hidden="true">shield_lock</span>Privacy Center</a>
+    <a href="#security"><span class="ms" aria-hidden="true">verified_user</span>Security Center<span class="cnt" id="secCount" hidden></span></a>
+    <a href="#analytics"><span class="ms" aria-hidden="true">monitoring</span>Model Analytics</a>
+    <a href="#consensus"><span class="ms" aria-hidden="true">fact_check</span>Clinical Consensus</a>
+    <a href="#governance"><span class="ms" aria-hidden="true">gavel</span>Model Governance</a>
+    <a href="#about"><span class="ms" aria-hidden="true">info</span>About &amp; limits</a>
   </nav>
-</div></header>
+  <div class="zero"><b><span class="ms" aria-hidden="true">lock</span>Zero raw records shared</b>Simulated hospitals with synthetic patients. Only model updates and noisy aggregates cross the network.</div>
+</aside>
+<main id="main">
 
-<main>
-<section id="lab" class="lab" aria-label="Live federation lab">
-  <div class="ctl">
-    <h1>Four hospitals, one model, no shared rows</h1>
-    <p>Pick an attack and a defence, add privacy noise, then run the federation. It trains right here in your browser.</p>
-    <div class="presets" id="presets" aria-label="Scenarios"></div>
-    <label for="attack">Attack</label>
-    <select id="attack">
-      <option value="none">None (honest network)</option><option value="poison">Model poisoning</option>
-      <option value="noise">Random-noise updates</option><option value="labelflip">Label flipping</option>
-      <option value="freerider">Free-rider</option><option value="sybil">Sybils (2 fake hospitals)</option>
-      <option value="dropout">Unreliable hospital (drops out)</option>
-    </select>
-    <label for="attacker">Compromised hospital</label>
-    <select id="attacker"><option value="0">CityCare</option><option value="1">RuralHealth</option>
-      <option value="2">HeartFirst</option><option value="3" selected>MediPlus</option></select>
-    <label for="defense">Defence</label>
-    <select id="defense">
-      <option value="fedavg">FedAvg (no defence)</option><option value="trust" selected>Trust engine v2</option>
-      <option value="trust_v1">Trust engine v1 (original)</option><option value="median">Coordinate median</option>
-      <option value="trimmed_mean">Trimmed mean</option><option value="clip_fedavg">Norm clipping</option>
-      <option value="guard">Validation guard</option><option value="secure_agg">Secure aggregation (simulated)</option>
-    </select>
-    <div class="check"><input type="checkbox" id="dp"><label for="dp" style="margin:0">Differential privacy (DP-SGD)</label></div>
-    <label for="sigma">Noise multiplier σ <span class="val" id="sigmaV"></span></label>
-    <input type="range" id="sigma" min="0.6" max="3" step="0.1" value="1.5">
-    <label for="budget">Privacy budget per hospital ε <span class="val" id="budgetV"></span></label>
-    <input type="range" id="budget" min="1" max="21" step="0.5" value="21">
-    <label for="rounds">Rounds <span class="val" id="roundsV"></span></label>
-    <input type="range" id="rounds" min="4" max="30" step="1" value="15">
-    <div class="row" style="margin-top:16px">
-      <button class="go" id="run">Run federation</button><button id="step">Step one round</button><button id="reset">Reset</button>
+<!-- ============================== OVERVIEW -->
+<section class="view" id="v-overview" aria-labelledby="h-overview">
+  <div class="head">
+    <div><h1 id="h-overview">Network Overview</h1><p>Federated heart-disease risk modelling across 4 simulated hospitals. Only model updates leave each hospital — never patient rows.</p></div>
+    <div class="acts"><span class="chip ok"><span class="ms" aria-hidden="true">check_circle</span>Federation healthy · Synthetic data</span>
+      <button class="btn p" id="ovRun" type="button"><span class="ms" aria-hidden="true">play_arrow</span>New training round</button></div>
+  </div>
+  <div class="kpis">
+    <div class="card"><div class="ch"><h3>Connected hospitals</h3><span class="ms" aria-hidden="true">domain</span></div><div class="krow"><div class="kv">4 / 4</div><span class="chip ok"><span class="ms" aria-hidden="true">check_circle</span>Online</span></div><p class="sub">Simulated nodes · own rows stay local</p></div>
+    <div class="card"><div class="ch"><h3>Global model ROC-AUC</h3><span class="ms" aria-hidden="true">monitoring</span></div><div class="krow"><div class="kv" id="kAuc">—</div><span class="chip ok" id="kGain"></span></div><p class="sub">Balanced test population · not a diagnosis</p></div>
+    <div class="card"><div class="ch"><h3>Privacy budget (ledger demo)</h3><span class="ms" aria-hidden="true">shield_lock</span></div><div class="krow"><div class="kv mono" id="kEps">—</div><span class="chip info">Ledger active</span></div><p class="sub" id="kEpsSub"></p></div>
+    <div class="card"><div class="ch"><h3>Attacks contained</h3><span class="ms" aria-hidden="true" style="color:var(--warn)">gpp_maybe</span></div><div class="krow"><div class="kv" id="kAtk">—</div><span class="chip pri">Trust engine v2</span></div><p class="sub" id="kAtkSub"></p></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div><h2>Federated convergence</h2><p class="sub">Test ROC-AUC by round, federated vs the average hospital alone (mean over seeds)</p></div>
+      <div class="legend" id="ovLegend"></div>
+      <svg id="ovChart" class="chart" height="230" role="img" aria-label="Convergence chart"></svg>
+      <div class="sum" id="ovSum"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div><h2>Privacy budget</h2><p class="sub">Differential privacy (ε) spent in the ledger demo</p></div><span class="chip info"><span class="ms" aria-hidden="true">tune</span>Configured</span></div>
+      <div class="krow"><div class="kv mono" id="pbEps">—</div><span class="mono sub" id="pbMax"></span></div>
+      <div class="meter"><i id="pbBar" style="width:0"></i></div>
+      <p class="sub" id="pbNote"></p>
+      <div class="rows" id="pbRows"></div>
+      <a class="btn w" href="#privacy">Open Privacy Center <span class="ms" aria-hidden="true">arrow_forward</span></a>
     </div>
   </div>
-  <div class="stage">
-    <div class="readout" aria-live="polite">
-      <div><b id="rRound">0</b><span>round</span></div>
-      <div><b id="rAuc">—</b><span>AUC on a shared test population</span></div>
-      <div><b id="rBase">—</b><span>same run with no attack and FedAvg</span></div>
+  <div class="g2">
+    <div class="card flush">
+      <div class="ch"><div><h2>Hospital network status</h2><p class="sub">Simulated institutions · synthetic data · no raw record access</p></div><span class="sub">4 institutions</span></div>
+      <div class="scroll"><table><thead><tr><th>Institution</th><th>Status</th><th class="n">AUC alone</th><th class="n">AUC federated</th><th class="n">ε spent</th></tr></thead><tbody id="ovHosp"></tbody></table></div>
     </div>
-    <svg id="net" viewBox="0 0 720 400" role="img" aria-label="Network of four hospitals around the coordinator"></svg>
-    <svg id="curve" class="chart" height="210" role="img" aria-label="AUC by round"></svg>
+    <div class="stack">
+      <div class="card"><div class="ch"><h2>Security findings</h2><a href="#security" class="sub">View all</a></div><div class="lst" id="ovEvents"></div></div>
+      <div class="card"><div class="ch"><h2>Experiments</h2><a href="#about" class="sub">How to rerun</a></div><div class="rows" id="ovExps"></div></div>
+    </div>
   </div>
 </section>
-<section class="strip" aria-label="Trust and privacy details"><div class="wrap">
-  <div>
-    <h3>What the coordinator decides this round</h3>
-    <div class="scroll"><table class="stack" id="trustTable"><thead><tr><th>Hospital</th><th>Compliance</th><th>Consistency</th><th>Update size</th><th>Reliability</th><th>Score</th><th>Action</th></tr></thead><tbody></tbody></table></div>
-    <p class="note" id="trustNote">Trust scores are signals for human review, never proof of malice.</p>
-  </div>
-  <div>
-    <h3>Privacy spend and events</h3>
-    <div class="bars" id="epsBars"></div>
-    <ol class="log" id="log"></ol>
-  </div>
-</div></section>
 
-<section id="federation" class="band"><div class="wrap">
-  <h2 id="fedTitle">Does federation help?</h2>
-  <p id="fedLead" class="note"></p>
-  <div class="grid2">
-    <div class="fig"><h3>AUC on a balanced test population</h3><div class="bars" id="methodBars"></div>
-      <p class="note">Bars start at an AUC of 0.8 so the small differences are visible. Centralised training pools every row and is a reference only — the real system never does it.</p></div>
-    <div class="fig"><h3>Each hospital on its own private test set (AUC)</h3>
-      <div class="scroll"><table class="stack" id="ownTable"><thead><tr><th>Hospital</th><th>Alone</th><th>Federated</th><th>Federated + fine-tune</th></tr></thead><tbody></tbody></table></div></div>
+<!-- ============================== NETWORK -->
+<section class="view" id="v-network" aria-labelledby="h-network">
+  <div class="head"><div><h1 id="h-network">Hospital Network</h1><p>Four simulated hospitals with deliberately different patients (non-IID), and the ways the network has been deployed beyond one process.</p></div></div>
+  <div class="kpis" id="hospCards"></div>
+  <div class="card flush">
+    <div class="ch"><div><h2>Population drift against the network</h2><p class="sub">PSI on noisy, binned histograms — no rows shared. Above 0.25 is a significant shift.</p></div></div>
+    <div class="scroll"><table id="driftTable"></table></div>
   </div>
-  <div class="grid2" style="margin-top:28px">
-    <div class="fig"><h3>Convergence: AUC by round</h3><svg id="convChart" class="chart" height="240" role="img" aria-label="Convergence curves"></svg></div>
-    <div class="fig"><h3>Client selection: 16 hospitals, 4 per round</h3><div id="selBox"></div></div>
-  </div>
-</div></section>
+  <div><h2 style="margin-bottom:12px">Deployment</h2><div class="kpis" id="deploy"></div></div>
+</section>
 
-<section id="privacy" class="band alt"><div class="wrap">
-  <h2 id="privTitle">Privacy has a price you can choose</h2>
-  <div class="grid2">
-    <div class="fig"><h3>Privacy–utility trade-off</h3><svg id="puChart" class="chart" height="260" role="img" aria-label="Epsilon against AUC"></svg>
-      <label for="tuner" style="font-weight:700;display:block;margin-top:10px">Largest ε any hospital may spend: <span class="val" id="tunerV"></span></label>
-      <input type="range" id="tuner" min="1" max="40" step="0.5" value="8">
-      <p id="tunerOut" style="font-weight:700"></p>
-      <p class="note">The auto-tuner only recommends settings that were actually measured; nothing is extrapolated.</p></div>
-    <div class="fig"><h3>Per-hospital ledger: budgets, blocks, restarts</h3><svg id="ledgerChart" class="chart" height="260" role="img" aria-label="Cumulative epsilon per hospital"></svg><p class="note" id="ledgerNote"></p></div>
+<!-- ============================== TRAINING -->
+<section class="view" id="v-training" aria-labelledby="h-training">
+  <div class="head">
+    <div><h1 id="h-training">Federated Training Orchestrator</h1><p>Configure a federated run and watch it train live in your browser: same model, DP accountant and aggregators as the Python library.</p></div>
+    <div class="acts"><button class="btn" id="tPause" type="button"><span class="ms" aria-hidden="true" id="tPauseIcon">pause</span><span id="tPauseText">Pause round</span></button><button class="btn d" id="tReset" type="button"><span class="ms" aria-hidden="true">stop_circle</span>Reset run</button></div>
   </div>
-  <div class="grid2" style="margin-top:28px">
-    <div class="fig"><h3>Can an attacker tell who was in the training data?</h3><div class="bars" id="miaBars"></div><p class="note" id="miaNote"></p></div>
-    <div class="fig"><h3>Calibration: do predicted risks match reality?</h3><svg id="calChart" class="chart" height="240" role="img" aria-label="Reliability diagram"></svg><p class="note" id="calNote"></p></div>
+  <div class="card">
+    <div class="krow"><div class="acts"><span class="chip info" id="tState">Idle</span><b id="tName">Live run</b></div><span class="mono sub" id="tMeta"></span></div>
+    <div class="meter"><i id="tBar" style="width:0"></i></div>
+    <div class="steps" id="tSteps"></div>
   </div>
-</div></section>
+  <div class="g2" style="grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)">
+    <form class="card" id="tForm">
+      <div><h2>Experiment configuration</h2><p class="sub">Queue a new federated run</p></div>
+      <div class="field"><span class="flabel">Clinical model</span><div class="sum">Heart-disease risk MLP · 12 features → 32 tanh units → 1 · 449 parameters</div></div>
+      <div class="field"><span class="flabel">Aggregation strategy</span>
+        <div class="radios">
+          <label class="radio"><input type="radio" name="agg" value="fedavg" id="aggFedavg" checked><span>FedAvg<small>Weighted averaging</small></span></label>
+          <label class="radio"><input type="radio" name="agg" value="fedprox" id="aggFedprox"><span>FedProx<small>μ = 0.01, for non-IID hospitals</small></span></label>
+          <label class="radio"><input type="radio" name="agg" value="trust" id="aggTrust"><span>Trust-weighted<small>Engine v2 scores each update</small></span></label>
+          <label class="radio"><input type="radio" name="agg" value="secure_agg" id="aggSecure"><span>Secure aggregation<small>Server sees only the sum (simulated)</small></span></label>
+        </div></div>
+      <div class="field"><span class="flabel">Participating hospitals (min quorum 2)</span><div class="checks" id="tHosp"></div></div>
+      <div class="two">
+        <div class="field"><label for="tRounds">Global rounds</label><input type="number" id="tRounds" min="2" max="40" value="15"></div>
+        <div class="field"><label for="tEpochs">Local epochs</label><input type="number" id="tEpochs" min="1" max="5" value="3"></div>
+      </div>
+      <details class="adv" id="tDpBox"><summary>Privacy &amp; differential privacy settings</summary><div>
+        <label class="chk"><input type="checkbox" id="tDp">DP-SGD (clip 1.0, Poisson sampling)</label>
+        <div class="field"><label for="tSigma">Noise multiplier σ <span class="val" id="tSigmaV"></span></label><input type="range" id="tSigma" min="0.6" max="3" step="0.1" value="2"></div>
+        <div class="field"><label for="tBudget">Budget per hospital ε <span class="val" id="tBudgetV"></span></label><input type="range" id="tBudget" min="1" max="21" step="0.5" value="6"></div>
+      </div></details>
+      <button class="btn p w" type="submit" id="tStart"><span class="ms" aria-hidden="true">play_arrow</span>Start experiment</button>
+    </form>
+    <div class="stack">
+      <div class="g2e">
+        <div class="card"><div class="ch"><h3>Validation loss</h3><span class="mono val" id="tLossV">—</span></div><svg id="tLoss" class="chart" height="140" role="img" aria-label="Validation loss by round"></svg><p class="sub">Cross-entropy on the hospitals' pooled validation splits.</p></div>
+        <div class="card"><div class="ch"><h3>Global ROC-AUC</h3><span class="mono val" id="tAucV">—</span></div><svg id="tAuc" class="chart" height="140" role="img" aria-label="ROC-AUC by round"></svg><p class="sub">Held-out test population from all four hospitals.</p></div>
+      </div>
+      <div class="card flush">
+        <div class="ch"><h2 id="tRoundTitle">Participating clients</h2><span class="mono sub" id="tQuorum"></span></div>
+        <div class="scroll"><table><thead><tr><th>Hospital node</th><th>Round state</th><th class="n">Patients</th><th class="n">Update size</th><th class="n">ε spent</th></tr></thead><tbody id="tClients"></tbody></table></div>
+      </div>
+      <div class="card"><h3>Round log</h3><div class="lst" id="tLog"><p class="sub">Start an experiment to see quorum, budget and aggregation events.</p></div></div>
+    </div>
+  </div>
+</section>
 
-<section id="security" class="band"><div class="wrap">
-  <h2 id="secTitle">Robust defences hold; plain averaging does not</h2>
-  <div class="fig"><h3>Final AUC for every attack and defence</h3>
+<!-- ============================== PRIVACY -->
+<section class="view" id="v-privacy" aria-labelledby="h-privacy">
+  <div class="head"><div><h1 id="h-privacy">Privacy Center</h1><p>Differential-privacy accounting per hospital, what each protection really does, and the privacy–utility trade-off — all measured.</p></div>
+    <span class="chip info"><span class="ms" aria-hidden="true">info</span>Simulation mode · secure aggregation is simulated</span></div>
+  <div class="kpis">
+    <div class="card"><div class="krow"><h3>Epsilon (ε) spent</h3><span class="chip info">Ledger demo</span></div><div class="kv mono" id="pEps">—</div><p class="sub" id="pEpsSub"></p></div>
+    <div class="card"><div class="krow"><h3>Delta (δ)</h3><span class="chip info">Configured</span></div><div class="kv mono" id="pDelta">—</div><p class="sub">Chance the ε guarantee fails</p></div>
+    <div class="card"><div class="krow"><h3>Noise multiplier (σ)</h3><span class="chip ok">Active</span></div><div class="kv mono" id="pSigma">—</div><p class="sub">Gaussian noise per DP-SGD step</p></div>
+    <div class="card"><div class="krow"><h3>Clipping norm (L2)</h3><span class="chip ok">Active</span></div><div class="kv mono" id="pClip">—</div><p class="sub">Caps each patient's influence</p></div>
+  </div>
+  <div class="g2" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)">
+    <div class="card"><div><h2>Protection status</h2><p class="sub">What is active, what is only simulated, and what is not built.</p></div><div class="rows" id="pProt"></div></div>
+    <div class="card">
+      <div class="ch"><div><h2>Privacy–utility trade-off</h2><p class="sub">Test ROC-AUC against the largest ε any hospital spent</p></div></div>
+      <div class="legend" id="puLegend"></div>
+      <svg id="puChart" class="chart" height="240" role="img" aria-label="Epsilon against AUC"></svg>
+      <div class="field"><label for="tuner">Largest ε any hospital may spend: <span class="val" id="tunerV"></span></label><input type="range" id="tuner" min="1" max="40" step="0.5" value="8"></div>
+      <div class="sum" id="tunerOut"></div>
+    </div>
+  </div>
+  <div class="card flush">
+    <div class="ch"><div><h2>Privacy expenditure per hospital</h2><p class="sub" id="pLedSub"></p></div><span class="sub" id="pCap"></span></div>
+    <div class="scroll"><table><thead><tr><th>Institution</th><th class="n">ε spent</th><th class="n">Remaining budget</th><th>Accounting status</th></tr></thead><tbody id="pLedger"></tbody></table></div>
+  </div>
+  <div class="g2e">
+    <div class="card"><div><h2>Ledger over time</h2><p class="sub" id="ledgerNote"></p></div><div class="legend" id="ledLegend"></div><svg id="ledgerChart" class="chart" height="240" role="img" aria-label="Cumulative epsilon per hospital"></svg></div>
+    <div class="card"><div><h2>Membership-inference audit</h2><p class="sub">Can an attacker tell who was in the training data? Attack AUC; 0.5 = guessing.</p></div><div class="bars" id="miaBars"></div><p class="sub" id="miaNote"></p></div>
+  </div>
+</section>
+
+<!-- ============================== SECURITY -->
+<section class="view" id="v-security" aria-labelledby="h-security">
+  <div class="head"><div><h1 id="h-security">Security Center</h1><p>Client trust scoring, robust aggregation, membership-inference audits and a safe attack sandbox that runs in your browser.</p></div>
+    <span class="chip ok"><span class="ms" aria-hidden="true">verified_user</span>Trust engine v2 + norm clipping</span></div>
+  <div class="kpis">
+    <div class="card"><h3>Robust aggregation</h3><div class="kv">Trust v2</div><p class="sub" style="color:var(--ok)" id="sAgg"></p></div>
+    <div class="card"><h3>Membership inference</h3><div class="kv mono" id="sMia">—</div><p class="sub" style="color:var(--ok)" id="sMiaSub"></p></div>
+    <div class="card"><h3>False-positive rate</h3><div class="kv mono" id="sFp">—</div><p class="sub" id="sFpSub"></p></div>
+    <div class="card"><h3>Poisoning under FedAvg</h3><div class="kv mono" style="color:var(--warn)" id="sPois">—</div><p class="sub" id="sPoisSub"></p></div>
+  </div>
+  <div class="g2" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
+    <div class="stack">
+      <div class="card flush">
+        <div class="ch"><div><h2>Client trust assessment</h2><p class="sub">Signals per update in the latest sandbox round</p></div><span class="sub" id="sRound">No run yet</span></div>
+        <div class="scroll"><table><thead><tr><th>Hospital node</th><th class="n">Trust score</th><th class="n">Consistency</th><th class="n">Update size</th><th>Defence action</th></tr></thead><tbody id="sTrust"><tr><td colspan="5" class="sub">Run the sandbox to score each hospital's update.</td></tr></tbody></table></div>
+      </div>
+      <div class="card"><div class="ch"><h3>Sandbox network</h3><span class="sub" id="sNetNote"></span></div><svg id="net" viewBox="0 0 720 400" role="img" aria-label="Hospitals and coordinator in the sandbox run"></svg></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div><h2>Poisoning attack laboratory</h2><p class="sub">Isolated sandbox — a fresh simulated network, never the measured results</p></div><span class="chip info">Simulation</span></div>
+      <div class="presets" id="presets" aria-label="Scenarios"></div>
+      <div class="field"><label for="attack">Simulated threat vector</label>
+        <select id="attack"><option value="poison">Model poisoning (1 malicious client)</option><option value="noise">Random-noise updates</option><option value="labelflip">Label-flip poisoning</option><option value="freerider">Free-rider (sends nothing useful)</option><option value="sybil">Sybils (2 fake hospitals)</option><option value="dropout">Unreliable hospital (drops out)</option><option value="none">None (honest network)</option></select></div>
+      <div class="two">
+        <div class="field"><label for="attacker">Compromised hospital</label><select id="attacker"><option value="0">CityCare</option><option value="1">RuralHealth</option><option value="2">HeartFirst</option><option value="3" selected>MediPlus</option></select></div>
+        <div class="field"><label for="defense">Defence</label><select id="defense"><option value="trust">Trust engine v2</option><option value="trust_v1">Trust engine v1</option><option value="fedavg">FedAvg (none)</option><option value="median">Coordinate median</option><option value="trimmed_mean">Trimmed mean</option><option value="clip_fedavg">Norm clipping</option><option value="guard">Validation guard</option><option value="secure_agg">Secure aggregation</option></select></div>
+      </div>
+      <div class="field"><label for="aRounds">Rounds <span class="val" id="aRoundsV"></span></label><input type="range" id="aRounds" min="4" max="30" step="1" value="15"></div>
+      <button class="btn p w" type="button" id="aRun"><span class="ms" aria-hidden="true">science</span>Run isolated simulation</button>
+      <div class="legend" id="aLegend"></div>
+      <svg id="aChart" class="chart" height="150" role="img" aria-label="Sandbox AUC by round"></svg>
+      <div class="result idle" id="aResult"><b>No sandbox run yet</b>Pick a threat and a defence, then run. A clean twin network trains alongside for comparison.</div>
+    </div>
+  </div>
+  <div class="card flush">
+    <div class="ch"><div><h2 id="secTitle">Final AUC for every attack and defence</h2><p class="sub">Measured, mean over seeds. Below 0.6 is a failed defence.</p></div></div>
     <div class="scroll"><table class="heat" id="heat"></table></div>
-    <p class="note">Secure aggregation hides individual updates from the server, so no per-hospital defence can run underneath it — under attack it fails exactly like FedAvg. The validation guard rejects a whole round when validation loss worsens, so against an attacker active from round 1 it stops learning altogether.</p></div>
-  <div class="grid2" style="margin-top:28px">
-    <div class="fig"><h3>Trust engine v1 vs v2: honest hospitals wrongly down-weighted</h3><div class="bars" id="dwBars"></div></div>
-    <div class="fig"><h3>Trust engine v1 vs v2: attacker caught</h3><div class="bars" id="detBars"></div></div>
+    <p class="sub" style="padding:12px 24px 18px">Secure aggregation hides individual updates, so no per-hospital defence can run under it — under attack it fails like FedAvg. The validation guard rejects whole rounds, so against an attacker active from round 1 the model never learns.</p>
   </div>
-  <div class="fig" style="margin-top:28px"><h3 id="holdTitle">Held-out check on unseen seeds and attacks</h3>
-    <div class="scroll"><table class="stack" id="holdTable"><thead><tr><th>Attack</th><th>Engine</th><th>Caught</th><th>Honest down-weighted</th><th>AUC</th></tr></thead><tbody></tbody></table></div>
-    <p class="note">v2 was designed after seeing the results above, so it is re-tested here on seeds and attacks it never saw. Subtle 2× attacks still mostly get through; norm clipping keeps their damage small.</p></div>
-</div></section>
-
-<section id="consensus" class="band alt"><div class="wrap">
-  <h2 id="conTitle">Is the shared model good for every hospital?</h2>
-  <p class="note" id="conDisc"></p>
-  <div class="grid2">
-    <div class="fig"><h3>Per hospital: alone vs federated (seed 0)</h3>
-      <div class="scroll"><table class="stack" id="conTable"><thead><tr><th>Hospital</th><th>AUC alone</th><th>AUC federated</th><th>Δ recall</th><th>Regression</th></tr></thead><tbody></tbody></table></div>
-      <div id="verdicts" style="margin-top:14px"></div></div>
-    <div class="fig"><h3>What drives the risk score (federated permutation importance)</h3><div class="bars" id="impBars"></div></div>
+  <div class="g2e">
+    <div class="card"><div><h2>Honest hospitals wrongly down-weighted</h2><p class="sub">Trust engine v1 vs v2 — lower is better</p></div><div class="bars" id="dwBars"></div></div>
+    <div class="card"><div><h2>Attacker caught</h2><p class="sub">Trust engine v1 vs v2 — higher is better</p></div><div class="bars" id="detBars"></div></div>
   </div>
-  <div class="fig" style="margin-top:28px"><h3>Population drift against the network (PSI on noisy histograms)</h3>
-    <div class="scroll"><table class="stack" id="driftTable"></table></div></div>
-</div></section>
-
-<section id="governance" class="band"><div class="wrap">
-  <h2 id="govTitle">Bad updates are caught before or after release</h2>
-  <div class="grid2">
-    <div class="fig"><h3>A hospital starts poisoning mid-training</h3><svg id="govChart" class="chart" height="240" role="img" aria-label="AUC with and without the validation guard"></svg><p class="note" id="govNote"></p></div>
-    <div class="fig"><h3>Signed Model Passport</h3><div id="passport"></div>
-      <details style="margin-top:10px"><summary>Passport contents</summary><pre id="passportJson"></pre></details></div>
+  <div class="card flush">
+    <div class="ch"><div><h2 id="holdTitle">Held-out check</h2><p class="sub">v2 was designed after seeing the results above, so it is re-tested on unseen seeds and attacks. Subtle 2× attacks still mostly get through; clipping keeps their damage small.</p></div></div>
+    <div class="scroll"><table id="holdTable"><thead><tr><th>Attack</th><th>Engine</th><th class="n">Caught</th><th class="n">Honest down-weighted</th><th class="n">AUC</th></tr></thead><tbody></tbody></table></div>
   </div>
-</div></section>
+</section>
 
-<section id="deployment" class="band emband"><div class="wrap">
-  <h2>Beyond one process</h2>
-  <div class="grid3" id="deploy"></div>
-</div></section>
+<!-- ============================== ANALYTICS -->
+<section class="view" id="v-analytics" aria-labelledby="h-analytics">
+  <div class="head"><div><h1 id="h-analytics">Model Analytics</h1><p id="anLead">How the federated model compares, converges, calibrates and communicates.</p></div></div>
+  <div class="g2e">
+    <div class="card"><div><h2>ROC-AUC by training method</h2><p class="sub">Balanced test population; bars start at 0.8. Centralised pools every row — a reference only.</p></div><div class="bars" id="methodBars"></div></div>
+    <div class="card flush"><div class="ch"><div><h2>Each hospital on its own test set</h2><p class="sub">ROC-AUC</p></div></div>
+      <div class="scroll"><table><thead><tr><th>Hospital</th><th class="n">Alone</th><th class="n">Federated</th><th class="n">Fine-tuned</th></tr></thead><tbody id="ownTable"></tbody></table></div></div>
+  </div>
+  <div class="g2e">
+    <div class="card"><div><h2>Convergence</h2><p class="sub">ROC-AUC by round</p></div><div class="legend" id="convLegend"></div><svg id="convChart" class="chart" height="240" role="img" aria-label="Convergence curves"></svg></div>
+    <div class="card"><div><h2>Calibration</h2><p class="sub">Predicted risk against observed rate; dashed = perfect. Built from per-hospital bin sums.</p></div><div class="legend" id="calLegend"></div><svg id="calChart" class="chart" height="240" role="img" aria-label="Reliability diagram"></svg><p class="sub" id="calNote"></p></div>
+  </div>
+  <div class="g2e">
+    <div class="card"><div><h2>Client selection</h2><p class="sub" id="selSub"></p></div><div id="selBox"></div></div>
+    <div class="card flush"><div class="ch"><div><h2>Communication &amp; scale</h2><p class="sub" id="commSub"></p></div></div>
+      <div class="scroll"><table><thead><tr><th>Hospitals</th><th>Secure agg.</th><th class="n">MB sent</th><th class="n">ROC-AUC</th></tr></thead><tbody id="scaleTable"></tbody></table></div></div>
+  </div>
+</section>
 
-<section id="limits" class="band"><div class="wrap">
-  <h2>Honest limitations</h2>
-  <ul class="lim">
-    <li><b>Synthetic data, simulated hospitals.</b> Outputs are risk estimates for decision support, not diagnoses, and need clinical validation.</li>
-    <li><b>Secure aggregation is a simulation</b> (pairwise masks; no key agreement, no dropout recovery), and it cannot be combined with per-hospital defences.</li>
-    <li><b>The privacy budgets that keep accuracy are large</b> by textbook standards, and DP noise hurts calibration more than accuracy.</li>
-    <li><b>The federated gain is small</b> on this data; it is reported as measured.</li>
-    <li><b>Trust scores are signals, not verdicts.</b> Subtle attacks still slip through, and the improved engine was designed after seeing the first results.</li>
-    <li><b>The consensus verdict changes between random seeds</b> — itself something a review board should see.</li>
-    <li>The live lab is a JavaScript port of the Python library with a different random-number generator and smaller hospitals, so its numbers differ a little from the measured results below it.</li>
-  </ul>
-</div></section>
+<!-- ============================== CONSENSUS -->
+<section class="view" id="v-consensus" aria-labelledby="h-consensus">
+  <div class="head"><div><h1 id="h-consensus">Clinical Consensus</h1><p id="conDisc"></p></div></div>
+  <div class="kpis">
+    <div class="card"><h3>Hospitals improved</h3><div class="kv" id="cImp">—</div><p class="sub">AUC up on their own test set</p></div>
+    <div class="card"><h3>Regressions</h3><div class="kv" id="cReg">—</div><p class="sub">Hospitals made worse</p></div>
+    <div class="card"><h3>Age groups disadvantaged</h3><div class="kv" id="cDis">—</div><p class="sub">Subgroup disparity check</p></div>
+    <div class="card"><h3>Verdict</h3><div class="kv" style="font-size:22px;line-height:30px" id="cVer">—</div><p class="sub">Seed 0 · not stable across seeds</p></div>
+  </div>
+  <div class="g2e">
+    <div class="card flush"><div class="ch"><div><h2>Per hospital: alone vs federated</h2><p class="sub">Seed 0, each hospital's own test set</p></div></div>
+      <div class="scroll"><table><thead><tr><th>Hospital</th><th class="n">AUC alone</th><th class="n">AUC federated</th><th class="n">Δ recall</th><th>Regression</th></tr></thead><tbody id="conTable"></tbody></table></div></div>
+    <div class="card"><div><h2>What drives the risk score</h2><p class="sub">Federated permutation importance: AUC drop when a feature is shuffled</p></div><div class="bars" id="impBars"></div></div>
+  </div>
+</section>
 
-<section id="run" class="band alt"><div class="wrap">
-  <h2>Run it yourself</h2>
-  <div class="grid2">
-    <div><div class="row" style="justify-content:space-between"><h3 style="margin:0">Install and open the dashboard</h3><button id="copy1" data-copy="cmd1">Copy</button></div>
+<!-- ============================== GOVERNANCE -->
+<section class="view" id="v-governance" aria-labelledby="h-governance">
+  <div class="head"><div><h1 id="h-governance">Model Governance</h1><p>A model registry with a validation guard, rollback, and a signed Model Passport for every release.</p></div></div>
+  <div class="g2e">
+    <div class="card"><div><h2 id="govTitle">A hospital starts poisoning mid-training</h2><p class="sub" id="govNote"></p></div><div class="legend" id="govLegend"></div><svg id="govChart" class="chart" height="240" role="img" aria-label="AUC with and without the validation guard"></svg></div>
+    <div class="card flush"><div class="ch"><div><h2>Signed Model Passport</h2><p class="sub">HMAC-SHA256 signature over version, weight hash, metrics, data and DP settings</p></div></div>
+      <div class="scroll"><table><thead><tr><th>Verification case</th><th>Signature</th><th>Weights match</th></tr></thead><tbody id="passport"></tbody></table></div>
+      <div style="padding:16px 24px 20px;display:flex;flex-direction:column;gap:10px"><div class="rows" id="ppRows"></div>
+        <details class="adv"><summary>Passport contents</summary><div><pre id="passportJson"></pre></div></details></div></div>
+  </div>
+</section>
+
+<!-- ============================== ABOUT -->
+<section class="view" id="v-about" aria-labelledby="h-about">
+  <div class="head"><div><h1 id="h-about">About &amp; limits</h1><p id="disc">Experimental risk estimates on synthetic data. Decision support only — not a diagnosis.</p></div></div>
+  <div class="g2e">
+    <div class="card"><h2>Honest limitations</h2>
+      <ul class="lim">
+        <li><b>Synthetic data, simulated hospitals.</b> Outputs are risk estimates for decision support, not diagnoses, and need clinical validation.</li>
+        <li><b>Secure aggregation is a simulation</b> (pairwise masks; no key agreement or dropout recovery) and can't be combined with per-hospital defences.</li>
+        <li><b>Privacy budgets that keep accuracy are large</b> by textbook standards, and DP noise hurts calibration more than accuracy.</li>
+        <li><b>The federated gain is small</b> on this data and is reported as measured.</li>
+        <li><b>Trust scores are signals, not verdicts.</b> Subtle attacks still slip through, and engine v2 was designed after seeing the first results.</li>
+        <li><b>The consensus verdict changes between random seeds.</b></li>
+        <li>The live training and sandbox runs use a JavaScript port with smaller hospitals and a different random generator, so their numbers differ a little from the measured results.</li>
+      </ul></div>
+    <div class="stack">
+      <div class="card"><div class="ch"><h2>Run it yourself</h2><button class="btn" id="copy1" data-copy="cmd1" type="button"><span class="ms" aria-hidden="true">content_copy</span>Copy</button></div>
 <pre id="cmd1">pip install -r requirements.txt
 pip install --no-deps -r requirements-dp.txt
 python experiments/run_all.py
-streamlit run dashboard/app.py</pre></div>
-    <div><div class="row" style="justify-content:space-between"><h3 style="margin:0">Hospitals as separate services</h3><button id="copy2" data-copy="cmd2">Copy</button></div>
-<pre id="cmd2">python experiments/run_distributed_local.py --rounds 10
-docker compose up --build</pre></div>
+streamlit run dashboard/app.py
+python web/build_data.py; python web/bundle.py</pre>
+        <p class="sub">Source: <a href="https://github.com/Krushna-Pisal/FiestaForgers">github.com/Krushna-Pisal/FiestaForgers</a>, branch medfederate-build.</p></div>
+      <div class="card"><h2>Where the numbers come from</h2><p class="sub">Every figure outside the live simulators is read from results/*.json, produced by experiments/run_all.py. Nothing is typed in by hand.</p><div class="rows" id="aboutRuns"></div></div>
+    </div>
   </div>
-  <p class="note">Source: <a href="https://github.com/Krushna-Pisal/FiestaForgers">github.com/Krushna-Pisal/FiestaForgers</a>, branch medfederate-build.</p>
-</div></section>
+</section>
 </main>
-<footer class="band"><div class="wrap"><p class="note" id="disc">Experimental risk estimates on synthetic data. Decision support only — not a diagnosis.</p></div></footer>
-
+</div>
+<div class="tip" id="tip"></div>
 <script src="sim.js"></script>
 <script src="app.js"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

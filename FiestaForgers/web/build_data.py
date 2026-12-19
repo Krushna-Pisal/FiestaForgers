@@ -33,7 +33,8 @@ def mstd(m, d=4):
 def build():
     out = {}
     man = load("manifest") or {}
-    out["meta"] = {"seeds": man.get("seeds"), "disclaimer": man.get("disclaimer"), "generated": man.get("generated_unix")}
+    out["meta"] = {"seeds": man.get("seeds"), "disclaimer": man.get("disclaimer"), "generated": man.get("generated_unix"),
+                   "timings": man.get("timings_seconds") or {}, "quick": man.get("quick")}
 
     e1 = load("e1_baselines")
     if e1:
@@ -49,7 +50,7 @@ def build():
                      "eps_by_hospital": {f"{row['sigma']}|{row['rounds']}": {h: r(v, 3) for h, v in row["eps_by_hospital"].items()}
                                          for row in e2["sweep"]},
                      "nonprivate": mstd(e2["non_private"]["auc"]), "nonprivate_rounds": e2["non_private"]["rounds"],
-                     "delta": e2["delta"]}
+                     "delta": e2["delta"], "clip": e2.get("clip")}
     e3 = load("e3_membership_inference")
     if e3:
         out["e3"] = {k: {"auc": mstd(v["auc"]), "sig": v["significant_seeds"], "n": v["n_seeds"],
@@ -100,7 +101,10 @@ def build():
                 first.setdefault(ev["hospital_name"], ev["round"])
         out["e8"] = {"sigma": e8["sigma"], "limit": list(e8["limits"].values())[0], "warn": e8["warn_frac"],
                      "names": names, "eps": {n: [r(t["status"][n]["epsilon"], 3) for t in e8["timeline"]] for n in names},
-                     "first_block": first, "reload_round": (e8["persistence_check"] or {}).get("round"),
+                     "first_block": first, "rounds": len(e8["timeline"]),
+                     "final": {n: {"eps": r(v["epsilon"], 3), "remaining": r(v["remaining"], 3), "state": v.get("state")}
+                               for n, v in e8["final"].items()},
+                     "reload_round": (e8["persistence_check"] or {}).get("round"),
                      "persisted": bool(e8["persistence_check"]) and all(
                          abs(e8["persistence_check"]["eps_before"][k] - e8["persistence_check"]["eps_after_reload"][k]) < 1e-9
                          for k in e8["persistence_check"]["eps_before"])}
