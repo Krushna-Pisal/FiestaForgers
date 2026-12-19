@@ -1,0 +1,12 @@
+numpy
+scipy
+scikit-learn
+pandas
+dp-accounting
+fastapi
+uvicorn
+streamlit
+plotly
+pytest
+# NOTE: dp-accounting 0.7.0 pins typing-extensions~=4.9, which breaks pydantic/streamlit.
+# After installing, run:  pip install -U "typing-extensions>=4.14.1"   (dp-accounting works fine with it)

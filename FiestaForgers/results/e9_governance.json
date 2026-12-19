@@ -1,0 +1,705 @@
+{
+ "description": "Hospital MediPlus starts poisoning at round 10. Without the validation guard the registry flags the regressed versions afterwards and rolls back; with the guard, bad candidates are rejected before release. The passport is HMAC-signed (symmetric; a real deployment would use asymmetric signatures).",
+ "attack": {
+  "kind": "poison",
+  "clients": [
+   3
+  ],
+  "scale": 5.0,
+  "start_round": 10,
+  "p_drop": 0.5,
+  "n_sybil": 0
+ },
+ "no_guard": {
+  "final_auc_before_rollback": 0.3812439090459036,
+  "auc_after_rollback": 0.8866921669422192,
+  "flagged_versions": [
+   "v10",
+   "v11",
+   "v12",
+   "v13",
+   "v14",
+   "v15",
+   "v16",
+   "v17",
+   "v18",
+   "v19",
+   "v20"
+  ],
+  "rolled_back_to": "v9",
+  "guard_rollbacks": [],
+  "versions": [
+   {
+    "version": "v0",
+    "hash": "4de21ed3a76f5bf342a085b38aaee7712ea630563a2a1257f2332573f78f296c",
+    "parent": null,
+    "status": "validated",
+    "note": "init",
+    "metrics": {
+     "round": 0,
+     "val_loss": 0.7134246884530061
+    }
+   },
+   {
+    "version": "v1",
+    "hash": "5574364040e6eb3943b1fbd1d515f232a4eac10e56841bc83914eb627cbbf8eb",
+    "parent": 0,
+    "status": "validated",
+    "note": "round 1",
+    "metrics": {
+     "round": 1,
+     "val_loss": 0.43317804423040895
+    }
+   },
+   {
+    "version": "v2",
+    "hash": "6d696b02b4729b5096e067852961ac765f237a4bae038a92b9732468634f08f3",
+    "parent": 1,
+    "status": "validated",
+    "note": "round 2",
+    "metrics": {
+     "round": 2,
+     "val_loss": 0.4168130444428169
+    }
+   },
+   {
+    "version": "v3",
+    "hash": "1711c720b0b5e24ec72bf3a4db2ab18160384096ddb96fa3b4fc7f8702def883",
+    "parent": 2,
+    "status": "validated",
+    "note": "round 3",
+    "metrics": {
+     "round": 3,
+     "val_loss": 0.41589993184300716
+    }
+   },
+   {
+    "version": "v4",
+    "hash": "660591066271181685c0712504b3db43c5c349f184e6a3dfb8a7c79fe1262932",
+    "parent": 3,
+    "status": "validated",
+    "note": "round 4",
+    "metrics": {
+     "round": 4,
+     "val_loss": 0.4161360742730099
+    }
+   },
+   {
+    "version": "v5",
+    "hash": "90c6b706279b490c0f032a97b5cd3ef554d8cbfbafc0215e37ef01aa87d4166f",
+    "parent": 4,
+    "status": "validated",
+    "note": "round 5",
+    "metrics": {
+     "round": 5,
+     "val_loss": 0.41655784436220256
+    }
+   },
+   {
+    "version": "v6",
+    "hash": "9ee4edf19d35ef79741bcad0905436d6dabf44f7915e87b2718fb84c17db68aa",
+    "parent": 5,
+    "status": "validated",
+    "note": "round 6",
+    "metrics": {
+     "round": 6,
+     "val_loss": 0.4157217551106029
+    }
+   },
+   {
+    "version": "v7",
+    "hash": "689bb08fe04850e3f6e8a30e3f3b880c36357981fb1fc053840c0ca9d8f11ae3",
+    "parent": 6,
+    "status": "validated",
+    "note": "round 7",
+    "metrics": {
+     "round": 7,
+     "val_loss": 0.41594013520786804
+    }
+   },
+   {
+    "version": "v8",
+    "hash": "e1139bbccbd7412b1a9b146787511ac77783c0207bc36bbda9a446bba5492102",
+    "parent": 7,
+    "status": "validated",
+    "note": "round 8",
+    "metrics": {
+     "round": 8,
+     "val_loss": 0.41694582712874145
+    }
+   },
+   {
+    "version": "v9",
+    "hash": "e781103f9d37bfb0cdd06ae74d26a4a0904534d639cc2029beb84002dfcd3650",
+    "parent": 8,
+    "status": "validated",
+    "note": "round 9",
+    "metrics": {
+     "round": 9,
+     "val_loss": 0.4161883714112553
+    }
+   },
+   {
+    "version": "v10",
+    "hash": "0718fb44b2e8e96b52cb2b48c5838349b859a968f8d67db30a3bd81624c3cd61",
+    "parent": 9,
+    "status": "regression",
+    "note": "round 10",
+    "metrics": {
+     "round": 10,
+     "val_loss": 0.47547731152391726
+    }
+   },
+   {
+    "version": "v11",
+    "hash": "284e15a68d4e7f07ceb29c8ff0d1521eca03d47194bc680f082e20eb4702de81",
+    "parent": 10,
+    "status": "regression",
+    "note": "round 11",
+    "metrics": {
+     "round": 11,
+     "val_loss": 0.7601823635238271
+    }
+   },
+   {
+    "version": "v12",
+    "hash": "8a8d6fb8d47d52b2ead68c9f28cb2a0a81d2b43f634d48e94102eb9cddb7df92",
+    "parent": 11,
+    "status": "regression",
+    "note": "round 12",
+    "metrics": {
+     "round": 12,
+     "val_loss": 1.662816294155149
+    }
+   },
+   {
+    "version": "v13",
+    "hash": "d3fc4301266e64e6108a35546c85007420a25b5e5c9feec03c141a6a0e1277e8",
+    "parent": 12,
+    "status": "regression",
+    "note": "round 13",
+    "metrics": {
+     "round": 13,
+     "val_loss": 4.17881476252052
+    }
+   },
+   {
+    "version": "v14",
+    "hash": "47b49f0fae59d3449bdf1103d3953c48437e2c38a61be7a751d1cf6780b5567a",
+    "parent": 13,
+    "status": "regression",
+    "note": "round 14",
+    "metrics": {
+     "round": 14,
+     "val_loss": 7.172511065742286
+    }
+   },
+   {
+    "version": "v15",
+    "hash": "a790388322701ef55097b8d48e6d423fce16daa50f1b21edce00da325f3f4ec2",
+    "parent": 14,
+    "status": "regression",
+    "note": "round 15",
+    "metrics": {
+     "round": 15,
+     "val_loss": 9.222959981444554
+    }
+   },
+   {
+    "version": "v16",
+    "hash": "879e17f2519689beb8f09deeb285d31b65620224520ea17fb7c8f2abca9d219e",
+    "parent": 15,
+    "status": "regression",
+    "note": "round 16",
+    "metrics": {
+     "round": 16,
+     "val_loss": 10.181141300979242
+    }
+   },
+   {
+    "version": "v17",
+    "hash": "1e2d809e3bfad1a60e1f13d609effebb0b9841a6b6697949b154e0ced1d834f8",
+    "parent": 16,
+    "status": "regression",
+    "note": "round 17",
+    "metrics": {
+     "round": 17,
+     "val_loss": 10.895135843685642
+    }
+   },
+   {
+    "version": "v18",
+    "hash": "1e588fe9afe71b1ad43cb437a0e9f75cb778ef582fa930a673d376d5762167c1",
+    "parent": 17,
+    "status": "regression",
+    "note": "round 18",
+    "metrics": {
+     "round": 18,
+     "val_loss": 11.149411405577686
+    }
+   },
+   {
+    "version": "v19",
+    "hash": "a40f50ec584b0ce22417c1b2a5c2ba8493c710c190a5ec2e24e6ea51356d7a37",
+    "parent": 18,
+    "status": "regression",
+    "note": "round 19",
+    "metrics": {
+     "round": 19,
+     "val_loss": 11.157603317472724
+    }
+   },
+   {
+    "version": "v20",
+    "hash": "d118f3cac17e4fdf494b6a56902b0a7d71bb133599ff64688cc9b1c5a4b7534b",
+    "parent": 19,
+    "status": "regression",
+    "note": "round 20",
+    "metrics": {
+     "round": 20,
+     "val_loss": 11.163273685574083
+    }
+   }
+  ],
+  "audit": [
+   {
+    "event": "register",
+    "version": "v0",
+    "note": "init"
+   },
+   {
+    "event": "register",
+    "version": "v1",
+    "note": "round 1"
+   },
+   {
+    "event": "register",
+    "version": "v2",
+    "note": "round 2"
+   },
+   {
+    "event": "register",
+    "version": "v3",
+    "note": "round 3"
+   },
+   {
+    "event": "register",
+    "version": "v4",
+    "note": "round 4"
+   },
+   {
+    "event": "register",
+    "version": "v5",
+    "note": "round 5"
+   },
+   {
+    "event": "register",
+    "version": "v6",
+    "note": "round 6"
+   },
+   {
+    "event": "register",
+    "version": "v7",
+    "note": "round 7"
+   },
+   {
+    "event": "register",
+    "version": "v8",
+    "note": "round 8"
+   },
+   {
+    "event": "register",
+    "version": "v9",
+    "note": "round 9"
+   },
+   {
+    "event": "register",
+    "version": "v10",
+    "note": "round 10"
+   },
+   {
+    "event": "register",
+    "version": "v11",
+    "note": "round 11"
+   },
+   {
+    "event": "register",
+    "version": "v12",
+    "note": "round 12"
+   },
+   {
+    "event": "register",
+    "version": "v13",
+    "note": "round 13"
+   },
+   {
+    "event": "register",
+    "version": "v14",
+    "note": "round 14"
+   },
+   {
+    "event": "register",
+    "version": "v15",
+    "note": "round 15"
+   },
+   {
+    "event": "register",
+    "version": "v16",
+    "note": "round 16"
+   },
+   {
+    "event": "register",
+    "version": "v17",
+    "note": "round 17"
+   },
+   {
+    "event": "register",
+    "version": "v18",
+    "note": "round 18"
+   },
+   {
+    "event": "register",
+    "version": "v19",
+    "note": "round 19"
+   },
+   {
+    "event": "register",
+    "version": "v20",
+    "note": "round 20"
+   },
+   {
+    "event": "rollback",
+    "to": "v9",
+    "actor": "governance-policy"
+   }
+  ],
+  "auc_curve": [
+   0.8814260538712783,
+   0.8862814329556552,
+   0.8885922332616172,
+   0.8879954624662305,
+   0.8861075910283035,
+   0.8861592246753827,
+   0.8861174507197056,
+   0.8861755710058651,
+   0.8866921669422192,
+   0.878868242349139,
+   0.8426076704247659,
+   0.788443974638798,
+   0.7118619352602285,
+   0.6217832756800852,
+   0.4938576717220937,
+   0.4376955721682707,
+   0.4032044256522186,
+   0.38553962091043353,
+   0.38248039218738816,
+   0.3812439090459036
+  ]
+ },
+ "with_guard": {
+  "final_auc_before_rollback": 0.8866921669422192,
+  "auc_after_rollback": 0.8866921669422192,
+  "flagged_versions": [],
+  "rolled_back_to": null,
+  "guard_rollbacks": [
+   {
+    "round": 10,
+    "event": "guard_rollback",
+    "candidate_val_loss": 0.47547731152391726,
+    "kept_val_loss": 0.4161883714112553
+   },
+   {
+    "round": 11,
+    "event": "guard_rollback",
+    "candidate_val_loss": 0.48889655009669425,
+    "kept_val_loss": 0.4161883714112553
+   },
+   {
+    "round": 12,
+    "event": "guard_rollback",
+    "candidate_val_loss": 0.48482409167840385,
+    "kept_val_loss": 0.4161883714112553
+   },
+   {
+    "round": 13,
+    "event": "guard_rollback",
+    "candidate_val_loss": 0.48104904066222187,
+    "kept_val_loss": 0.4161883714112553
+   },
+   {
+    "round": 14,
+    "event": "guard_rollback",
+    "candidate_val_loss": 0.48385762849422687,
+    "kept_val_loss": 0.4161883714112553
+   },
+   {
+    "round": 15,
+    "event": "guard_rollback",
+    "candidate_val_loss": 0.49241374542391586,
+    "kept_val_loss": 0.4161883714112553
+   },
+   {
+    "round": 16,
+    "event": "guard_rollback",
+    "candidate_val_loss": 0.4617887369832279,
+    "kept_val_loss": 0.4161883714112553
+   },
+   {
+    "round": 17,
+    "event": "guard_rollback",
+    "candidate_val_loss": 0.47446800829026736,
+    "kept_val_loss": 0.4161883714112553
+   },
+   {
+    "round": 18,
+    "event": "guard_rollback",
+    "candidate_val_loss": 0.4778380300929648,
+    "kept_val_loss": 0.4161883714112553
+   },
+   {
+    "round": 19,
+    "event": "guard_rollback",
+    "candidate_val_loss": 0.4777006816089546,
+    "kept_val_loss": 0.4161883714112553
+   },
+   {
+    "round": 20,
+    "event": "guard_rollback",
+    "candidate_val_loss": 0.4813348706350886,
+    "kept_val_loss": 0.4161883714112553
+   }
+  ],
+  "versions": [
+   {
+    "version": "v0",
+    "hash": "4de21ed3a76f5bf342a085b38aaee7712ea630563a2a1257f2332573f78f296c",
+    "parent": null,
+    "status": "validated",
+    "note": "init",
+    "metrics": {
+     "round": 0,
+     "val_loss": 0.7134246884530061
+    }
+   },
+   {
+    "version": "v1",
+    "hash": "5574364040e6eb3943b1fbd1d515f232a4eac10e56841bc83914eb627cbbf8eb",
+    "parent": 0,
+    "status": "validated",
+    "note": "round 1",
+    "metrics": {
+     "round": 1,
+     "val_loss": 0.43317804423040895
+    }
+   },
+   {
+    "version": "v2",
+    "hash": "6d696b02b4729b5096e067852961ac765f237a4bae038a92b9732468634f08f3",
+    "parent": 1,
+    "status": "validated",
+    "note": "round 2",
+    "metrics": {
+     "round": 2,
+     "val_loss": 0.4168130444428169
+    }
+   },
+   {
+    "version": "v3",
+    "hash": "1711c720b0b5e24ec72bf3a4db2ab18160384096ddb96fa3b4fc7f8702def883",
+    "parent": 2,
+    "status": "validated",
+    "note": "round 3",
+    "metrics": {
+     "round": 3,
+     "val_loss": 0.41589993184300716
+    }
+   },
+   {
+    "version": "v4",
+    "hash": "660591066271181685c0712504b3db43c5c349f184e6a3dfb8a7c79fe1262932",
+    "parent": 3,
+    "status": "validated",
+    "note": "round 4",
+    "metrics": {
+     "round": 4,
+     "val_loss": 0.4161360742730099
+    }
+   },
+   {
+    "version": "v5",
+    "hash": "90c6b706279b490c0f032a97b5cd3ef554d8cbfbafc0215e37ef01aa87d4166f",
+    "parent": 4,
+    "status": "validated",
+    "note": "round 5",
+    "metrics": {
+     "round": 5,
+     "val_loss": 0.41655784436220256
+    }
+   },
+   {
+    "version": "v6",
+    "hash": "9ee4edf19d35ef79741bcad0905436d6dabf44f7915e87b2718fb84c17db68aa",
+    "parent": 5,
+    "status": "validated",
+    "note": "round 6",
+    "metrics": {
+     "round": 6,
+     "val_loss": 0.4157217551106029
+    }
+   },
+   {
+    "version": "v7",
+    "hash": "689bb08fe04850e3f6e8a30e3f3b880c36357981fb1fc053840c0ca9d8f11ae3",
+    "parent": 6,
+    "status": "validated",
+    "note": "round 7",
+    "metrics": {
+     "round": 7,
+     "val_loss": 0.41594013520786804
+    }
+   },
+   {
+    "version": "v8",
+    "hash": "e1139bbccbd7412b1a9b146787511ac77783c0207bc36bbda9a446bba5492102",
+    "parent": 7,
+    "status": "validated",
+    "note": "round 8",
+    "metrics": {
+     "round": 8,
+     "val_loss": 0.41694582712874145
+    }
+   },
+   {
+    "version": "v9",
+    "hash": "e781103f9d37bfb0cdd06ae74d26a4a0904534d639cc2029beb84002dfcd3650",
+    "parent": 8,
+    "status": "validated",
+    "note": "round 9",
+    "metrics": {
+     "round": 9,
+     "val_loss": 0.4161883714112553
+    }
+   }
+  ],
+  "audit": [
+   {
+    "event": "register",
+    "version": "v0",
+    "note": "init"
+   },
+   {
+    "event": "register",
+    "version": "v1",
+    "note": "round 1"
+   },
+   {
+    "event": "register",
+    "version": "v2",
+    "note": "round 2"
+   },
+   {
+    "event": "register",
+    "version": "v3",
+    "note": "round 3"
+   },
+   {
+    "event": "register",
+    "version": "v4",
+    "note": "round 4"
+   },
+   {
+    "event": "register",
+    "version": "v5",
+    "note": "round 5"
+   },
+   {
+    "event": "register",
+    "version": "v6",
+    "note": "round 6"
+   },
+   {
+    "event": "register",
+    "version": "v7",
+    "note": "round 7"
+   },
+   {
+    "event": "register",
+    "version": "v8",
+    "note": "round 8"
+   },
+   {
+    "event": "register",
+    "version": "v9",
+    "note": "round 9"
+   }
+  ],
+  "auc_curve": [
+   0.8814260538712783,
+   0.8862814329556552,
+   0.8885922332616172,
+   0.8879954624662305,
+   0.8861075910283035,
+   0.8861592246753827,
+   0.8861174507197056,
+   0.8861755710058651,
+   0.8866921669422192,
+   0.8866921669422192,
+   0.8866921669422192,
+   0.8866921669422192,
+   0.8866921669422192,
+   0.8866921669422192,
+   0.8866921669422192,
+   0.8866921669422192,
+   0.8866921669422192,
+   0.8866921669422192,
+   0.8866921669422192,
+   0.8866921669422192
+  ]
+ },
+ "passport": {
+  "model_version": "v9",
+  "artifact_sha256": "e781103f9d37bfb0cdd06ae74d26a4a0904534d639cc2029beb84002dfcd3650",
+  "metrics": {
+   "round": 9,
+   "val_loss": 0.4161883714112553
+  },
+  "experiment": {
+   "aggregator": "fedavg+validation_guard",
+   "rounds": 20,
+   "hospitals": [
+    "CityCare",
+    "RuralHealth",
+    "HeartFirst",
+    "MediPlus"
+   ],
+   "dp": null,
+   "data": "synthetic",
+   "federated_holdout": {
+    "acc": 0.762962962962963,
+    "f1": 0.7333333333333334,
+    "recall": 0.9025641025641026,
+    "specificity": 0.6840579710144927,
+    "auc_binned": 0.8864882943143813
+   },
+   "threshold": 0.24,
+   "medfed_version": "0.1.0"
+  },
+  "approval_status": "pending_human_review",
+  "intended_use": "Research prototype on synthetic data; decision support only.",
+  "signature_hmac_sha256": "d4214d0026027c2b6800cecb119511bb461352b7d1b272cc371cb18f71aa138d"
+ },
+ "verification": {
+  "genuine": {
+   "signature_valid": true,
+   "artifact_matches": true
+  },
+  "tampered_metrics": {
+   "signature_valid": false,
+   "artifact_matches": true
+  },
+  "modified_weights": {
+   "signature_valid": true,
+   "artifact_matches": false
+  }
+ }
+}

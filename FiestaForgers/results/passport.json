@@ -1,0 +1,32 @@
+{
+ "model_version": "v9",
+ "artifact_sha256": "e781103f9d37bfb0cdd06ae74d26a4a0904534d639cc2029beb84002dfcd3650",
+ "metrics": {
+  "round": 9,
+  "val_loss": 0.4161883714112553
+ },
+ "experiment": {
+  "aggregator": "fedavg+validation_guard",
+  "rounds": 20,
+  "hospitals": [
+   "CityCare",
+   "RuralHealth",
+   "HeartFirst",
+   "MediPlus"
+  ],
+  "dp": null,
+  "data": "synthetic",
+  "federated_holdout": {
+   "acc": 0.762962962962963,
+   "f1": 0.7333333333333334,
+   "recall": 0.9025641025641026,
+   "specificity": 0.6840579710144927,
+   "auc_binned": 0.8864882943143813
+  },
+  "threshold": 0.24,
+  "medfed_version": "0.1.0"
+ },
+ "approval_status": "pending_human_review",
+ "intended_use": "Research prototype on synthetic data; decision support only.",
+ "signature_hmac_sha256": "d4214d0026027c2b6800cecb119511bb461352b7d1b272cc371cb18f71aa138d"
+}
