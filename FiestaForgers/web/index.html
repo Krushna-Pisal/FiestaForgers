@@ -124,6 +124,15 @@ td small{display:block;color:var(--soft);font-family:"Source Code Pro",ui-monosp
 .chart text{font:11px "Source Code Pro",ui-monospace,monospace;fill:var(--soft)}
 .chart .lbl{font:500 12px "Instrument Sans",sans-serif}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--sf);padding:6px 9px;border-radius:6px;font-size:12px;line-height:17px;display:none;z-index:60;max-width:260px}
+/* simulation stage */
+.stagewrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:16px;align-items:start}
+#stage{width:100%;height:auto;display:block;background:var(--low);border:1px solid var(--line);border-radius:12px}
+#stage text{font-family:"Instrument Sans",sans-serif}
+.narr{display:flex;flex-direction:column;gap:10px}
+.narr .st{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--soft);padding:6px 10px;border-radius:8px}
+.narr .st.now{background:var(--pc);color:var(--onpc);font-weight:500}.narr .st.done{color:var(--ok)}
+.narr .st .ms{font-size:17px}
+@media(max-width:1100px){.stagewrap{grid-template-columns:minmax(0,1fr)}}
 /* training */
 .steps{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:13px}
 .steps span{display:flex;align-items:center;gap:6px;color:var(--soft)}
@@ -283,6 +292,14 @@ ul.lim{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;lin
     <div class="meter"><i id="tBar" style="width:0"></i></div>
     <div class="steps" id="tSteps"></div>
   </div>
+  <div class="card stagecard">
+    <div class="ch"><div><h2>Live simulation</h2><p class="sub">Every round, step by step — driven by the real simulator. Patient dots never leave their hospital; only model updates travel.</p></div>
+      <div class="acts"><label for="tSpeed" class="sub">Speed</label><select id="tSpeed" style="width:auto;min-height:36px;padding:4px 10px"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div></div>
+    <div class="stagewrap">
+      <svg id="stage" viewBox="0 0 760 440" role="img" aria-label="Animated federated round: coordinator and hospitals"></svg>
+      <div class="narr" aria-live="polite"><div class="lst" id="stageSteps"></div><div class="sum" id="stageNote"><b>Ready.</b> Choose a configuration and press Start experiment. Try adding an adversary under “Adversary” to watch a poisoned update arrive.</div></div>
+    </div>
+  </div>
   <div class="g2" style="grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)">
     <form class="card" id="tForm">
       <div><h2>Experiment configuration</h2><p class="sub">Queue a new federated run</p></div>
@@ -303,6 +320,10 @@ ul.lim{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;lin
         <label class="chk"><input type="checkbox" id="tDp">DP-SGD (clip 1.0, Poisson sampling)</label>
         <div class="field"><label for="tSigma">Noise multiplier σ <span class="val" id="tSigmaV"></span></label><input type="range" id="tSigma" min="0.6" max="3" step="0.1" value="2"></div>
         <div class="field"><label for="tBudget">Budget per hospital ε <span class="val" id="tBudgetV"></span></label><input type="range" id="tBudget" min="1" max="21" step="0.5" value="6"></div>
+      </div></details>
+      <details class="adv" id="tAdvBox"><summary>Adversary (optional)</summary><div>
+        <div class="field"><label for="tAttack">Inject an attack</label><select id="tAttack"><option value="none" selected>None — honest network</option><option value="poison">MediPlus poisons its update</option><option value="labelflip">MediPlus flips its labels</option><option value="noise">MediPlus sends random noise</option><option value="freerider">MediPlus free-rides</option><option value="sybil">Two fake sybil hospitals join</option></select></div>
+        <p class="sub">Pair it with Trust-weighted to watch the update get caught, or FedAvg to watch the model break.</p>
       </div></details>
       <button class="btn p w" type="submit" id="tStart"><span class="ms" aria-hidden="true">play_arrow</span>Start experiment</button>
     </form>

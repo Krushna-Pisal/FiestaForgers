@@ -101,17 +101,20 @@
     return `<div class="bar"><span>${esc(r.label)}</span><div class="tr" title="${esc(r.label)}: ${esc(r.text ?? f3(r.v))}"><div class="fl ${r.cls || ""}" style="width:${w}%"></div></div><b>${esc(r.text ?? f3(r.v))}</b></div>`;
   }).join("");
 
-  // ======================================================= TRAINING (live)
-  const STEPS = ["Key exchange & quorum", "Local epochs", "Aggregation", "Global validation"];
-  let tf = null, tRunning = false, tTimer = null;
+  // ======================================================= TRAINING (live, animated)
+  const ACOL = { accept: "var(--ok)", downweight: "var(--warn)", flag: "var(--s3)", quarantine: "var(--err)" };
+  let tf = null, tRunning = false, runId = 0, resume = null, runOpts = null;
+  let curRec = null, curPhases = null, curPhase = -1, stageT = 0, frameReq = 0;
   $("tHosp").innerHTML = SIMNET.map(h => `<label class="chk"><input type="checkbox" id="tH${h.hid}" checked>${esc(h.name)}<span class="mono">${h.n} patients</span></label>`).join("");
   function tOpts() {
     const agg = document.querySelector("input[name=agg]:checked").value, dp = $("tDp").checked, b = +$("tBudget").value;
-    return { seed: 0, attack: "none", defense: agg === "fedprox" ? "fedavg" : agg, mu: agg === "fedprox" ? 0.01 : 0,
+    return { seed: 0, attack: $("tAttack").value, attacker: 3, scale: 5, nSybil: 2, defense: agg === "fedprox" ? "fedavg" : agg, mu: agg === "fedprox" ? 0.01 : 0,
       include: SIMNET.map(h => h.hid).filter(i => $("tH" + i).checked), epochs: Math.max(1, Math.min(5, +$("tEpochs").value || 3)),
       dp: dp ? { sigma: +$("tSigma").value, clip: 1 } : null, epsLimit: dp && b < 21 ? b : null, agg };
   }
+  const O = () => runOpts || tOpts();
   const tRounds = () => Math.max(2, Math.min(40, +$("tRounds").value || 15));
+  const speed = () => +$("tSpeed").value || 1;
   function tLabels() {
     $("tSigmaV").textContent = (+$("tSigma").value).toFixed(1);
     $("tBudgetV").textContent = +$("tBudget").value >= 21 ? "no limit" : (+$("tBudget").value).toFixed(1);
@@ -121,38 +124,166 @@
     $("tStart").lastChild.textContent = n < 2 ? "Select at least 2 hospitals" : "Start experiment";
   }
   const AGGNAME = { fedavg: "FedAvg", fedprox: "FedProx (μ = 0.01)", trust: "Trust-weighted v2", secure_agg: "Secure aggregation" };
-  function tHeader(phase) {
-    const o = tOpts(), R = tRounds(), r = tf ? Math.min(R, tf.round + (tRunning && phase != null && phase <= 1 ? 1 : 0)) : 0;
-    const done = tf && r >= R, skipped = tf?.history.at(-1)?.skipped;
-    $("tState").className = "chip " + (done ? "ok" : tRunning ? "info" : "");
-    $("tState").innerHTML = done ? `${ms("check_circle")}Complete · ${r} rounds` : tf ? `${ms("sync")}${tRunning ? "Active" : "Paused"} · Round ${r} / ${R}` : "Idle";
-    $("tName").textContent = `Live run · ${AGGNAME[o.agg]}${o.dp ? " + DP" : ""}`;
+  const ATKNAME = { poison: "poisoned", labelflip: "label-flipped", noise: "random-noise", freerider: "free-rider" };
+
+  // ---- what happens in one round, told from the simulator's real record
+  function phasesFor(rec, o) {
+    const r = rec.round, ids = rec.participants, real = ids.filter(i => i < 1000), P = [];
+    const blocked = rec.events.filter(e => e.hid != null);
+    const prev = tf.history[r - 1]?.auc;
+    P.push({ k: "broadcast", d: 900, label: "Broadcast model", text: `The coordinator sends global model v${r - 1} to ${ids.length} participant${ids.length === 1 ? "" : "s"}.` +
+      (blocked.length ? ` ${blocked.map(e => `${nameOf(e.hid)}: ${e.event === "budget exhausted" ? "blocked — its privacy budget would be exceeded" : e.event}`).join("; ")}.` : "") });
+    if (rec.skipped) { P.push({ k: "quorum", d: 1500, label: "Quorum lost", text: `Fewer than 2 hospitals could train this round, so nothing is aggregated and the model stays at v${r - 1}. This is how the privacy ledger ends training once budgets run out.` }); return P; }
+    const ev = rec.evil.filter(i => i < 1000), sy = ids.filter(i => i >= 1000);
+    P.push({ k: "train", d: 1400, label: `Local training (${o.epochs} epoch${o.epochs > 1 ? "s" : ""})`, text: `${real.length} hospitals train on their own ${real.reduce((a, i) => a + SIMNET[i].n, 0)} patient records. The rows stay inside each hospital — only the model learns from them.` +
+      (ev.length ? ` ${nameOf(ev[0])} is compromised and prepares a ${ATKNAME[o.attack] || "malicious"} update.` : "") + (sy.length ? ` ${sy.length} fake sybil clients copy one crafted update.` : "") });
+    if (o.dp) { const mx = Math.max(...Object.values(rec.eps || { 0: 0 }));
+      P.push({ k: "dp", d: 1000, label: "Clip + add noise", text: `Differential privacy: each patient's gradient is clipped to norm ${o.dp.clip} and Gaussian noise (σ = ${o.dp.sigma}) is added, so no single record stands out. Highest ε spent so far: ${f2(mx)}${o.epsLimit ? ` of ${o.epsLimit}` : ""}.` }); }
+    const ns = ids.map(i => rec.norms?.[i] ?? 0);
+    P.push({ k: "upload", d: 1100, label: "Send updates", text: o.agg === "secure_agg" ? "Each hospital adds pairwise random masks to its update before sending, so what travels looks like random numbers."
+      : `Only the model updates travel — ${S.P} numbers per hospital, no patient data. Dot size shows update size (‖Δ‖ ${Math.min(...ns).toFixed(2)}–${Math.max(...ns).toFixed(2)}).` });
+    if (o.agg === "secure_agg") P.push({ k: "score", d: 1200, label: "Masks cancel in the sum", text: "The masks cancel when the updates are added up, so the coordinator learns only the total — never one hospital's update. The price: it cannot spot a bad update either." });
+    else if (o.agg === "trust") {
+      const bad = ids.filter(i => rec.actions[i] && rec.actions[i] !== "accept");
+      P.push({ k: "score", d: 1500, label: "Trust scoring", text: `The trust engine scores each update for well-formedness, consistency, size and reliability: ${ids.map(i => `${nameOf(i)} ${Math.round(rec.signals[i].score * 100)}`).join(", ")}.` +
+        (bad.length ? ` ${bad.map(i => `${nameOf(i)} is ${rec.actions[i] === "downweight" ? "down-weighted" : rec.actions[i] === "flag" ? "flagged for review" : "quarantined"}`).join("; ")} — its influence shrinks.` : " All accepted.") });
+    } else P.push({ k: "score", d: 900, label: "Combine updates", text: o.mu ? "FedProx: updates were trained with a pull towards the global model, then averaged by hospital size." : `FedAvg averages updates weighted by hospital size${rec.evil.length ? " — with no checks, so the malicious update goes straight in." : "."}` });
+    P.push({ k: "aggregate", d: 1200, label: "New global model", text: rec.accepted === false ? `The validation guard rejected this round; the model stays at v${r - 1}.`
+      : `Global model v${r} is ready: ROC-AUC ${f3(rec.auc)} (${sgn(rec.auc - prev)} vs v${r - 1}). It goes out to the hospitals at the start of the next round.` });
+    return P;
+  }
+
+  // ---- the stage
+  const ease = t => t < 0.5 ? 2 * t * t : 1 - ((-2 * t + 2) ** 2) / 2;
+  const stRO = new ResizeObserver(() => drawStage()); stRO.observe($("stage"));
+  function pkt(X, Y, r, c, masked) {
+    return masked ? `<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${r}" fill="var(--high)" stroke="var(--outl)" stroke-width="1.5" stroke-dasharray="2 2"/>`
+      : `<circle cx="${X.toFixed(1)}" cy="${Y.toFixed(1)}" r="${r}" fill="${c}" stroke="var(--sf)" stroke-width="2"/>`;
+  }
+  function statusOf(id, s) {
+    const o = O();
+    if (!s.inc) return ["not selected", "var(--soft)"];
+    if (s.ev) return [s.ev.event === "budget exhausted" ? "blocked · ε budget used up" : s.ev.event, "var(--warn)"];
+    if (!curRec || curPhase < 0) return [tf ? "idle" : "ready", "var(--soft)"];
+    if (!s.on) return ["idle", "var(--soft)"];
+    switch (s.k) {
+      case "broadcast": return ["receiving global model", "var(--soft)"];
+      case "train": return [id >= 1000 ? "copying a crafted update" : `training · epoch ${Math.min(o.epochs, 1 + Math.floor(s.t * o.epochs))}/${o.epochs}`, "var(--pri)"];
+      case "dp": return [`clip ${o.dp.clip} + noise σ ${o.dp.sigma}`, "var(--info)"];
+      case "upload": return [`sending update · ‖Δ‖ ${(curRec.norms?.[id] ?? 0).toFixed(2)}`, "var(--soft)"];
+      case "score": case "aggregate": return s.sig ? [`${s.a} · ${Math.round(s.sig.score * 100)}/100`, ACOL[s.a]] : o.agg === "secure_agg" ? ["masked update sent", "var(--soft)"] : ["update received", "var(--soft)"];
+      case "quorum": return ["waiting for quorum", "var(--warn)"];
+    }
+    return ["", "var(--soft)"];
+  }
+  function hospCard(id, x, y, cw, s) {
+    const h = id >= 1000 ? null : SIMNET[id], ch = 84, x0 = x - cw / 2, y0 = y - ch / 2;
+    const train = s.on && s.k === "train", dp = s.on && s.k === "dp", t = s.t;
+    let g = `<g opacity="${s.inc ? (s.ev ? 0.6 : 1) : 0.35}">`;
+    g += `<rect x="${x0}" y="${y0}" width="${cw}" height="${ch}" rx="12" fill="var(--sf)" stroke="${train || dp ? "var(--pri)" : s.evil ? "var(--err)" : "var(--line)"}" stroke-width="${train || dp ? 2 : 1.2}"/>`;
+    g += `<text x="${x0 + 12}" y="${y0 + 22}" style="fill:var(--ink);font:600 13px 'Instrument Sans',sans-serif">${esc(nameOf(id))}</text>`;
+    g += `<text x="${x0 + 12}" y="${y0 + 37}" style="fill:var(--soft);font:11px 'Instrument Sans',sans-serif">${h ? h.n + " patients" : "fake client"}</text>`;
+    for (let i = 0; i < 12; i++) {
+      const lit = train && !reduce ? 0.35 + 0.65 * ((Math.sin(t * 14 + i * 1.3) + 1) / 2) : 1;
+      g += `<circle cx="${x0 + 15 + (i % 6) * 10}" cy="${y0 + 55 + Math.floor(i / 6) * 11}" r="3.3" fill="${h ? (train ? "var(--pri)" : "var(--pc)") : "var(--high)"}" opacity="${lit.toFixed(2)}"/>`;
+    }
+    const mx = x0 + cw - 27, my = y0 + ch / 2 + 6, R = 15;
+    g += `<circle cx="${mx}" cy="${my}" r="${R}" fill="var(--pc)" stroke="var(--line)" stroke-width="3"/>`;
+    if (train) { const a = Math.min(t, 0.999) * 2 * Math.PI; g += `<path d="M${mx} ${my - R}A${R} ${R} 0 ${t > 0.5 ? 1 : 0} 1 ${(mx + R * Math.sin(a)).toFixed(1)} ${(my - R * Math.cos(a)).toFixed(1)}" fill="none" stroke="var(--pri)" stroke-width="3" stroke-linecap="round"/>`; }
+    g += `<text x="${mx}" y="${my + 4}" text-anchor="middle" style="fill:var(--onpc);font:600 12px 'Source Code Pro',monospace">θ</text>`;
+    if (dp) for (let i = 0; i < 12; i++) { const a = i * 0.52 + t * 5, rr = R + 7 + 5 * Math.sin(t * 9 + i); g += `<circle cx="${(mx + rr * Math.cos(a)).toFixed(1)}" cy="${(my + rr * Math.sin(a)).toFixed(1)}" r="1.9" fill="var(--info)" opacity="${(0.35 + 0.65 * Math.abs(Math.sin(t * 7 + i))).toFixed(2)}"/>`; }
+    if (s.evil) g += `<rect x="${x0 + cw - 64}" y="${y0 - 9}" width="58" height="18" rx="9" fill="var(--err)"/><text x="${x0 + cw - 35}" y="${y0 + 4}" text-anchor="middle" style="fill:#fff;font:600 11px 'Instrument Sans',sans-serif">attacker</text>`;
+    g += `</g>`;
+    const st = statusOf(id, s);
+    return g + `<text x="${x}" y="${y0 + ch + 18}" text-anchor="middle" style="fill:${st[1]};font:500 12px 'Instrument Sans',sans-serif">${esc(st[0])}</text>`;
+  }
+  function drawStage() {
+    const sv = $("stage"); if (!sv.clientWidth) return;
+    const NW = sv.clientWidth < 560 ? 480 : 760, NH = 440, cx = NW / 2, cy = 220, cw = NW < 760 ? 142 : 166, xl = cw / 2 + 12;
+    sv.setAttribute("viewBox", `0 0 ${NW} ${NH}`);
+    const o = O(), rec = curPhase >= 0 ? curRec : null, ph = rec ? curPhases[curPhase] : null, k = ph?.k, t = stageT, e = ease(t);
+    const POS = { 0: [xl, 84], 1: [NW - xl, 84], 2: [xl, 336], 3: [NW - xl, 336] };
+    (rec ? rec.participants : []).filter(i => i >= 1000).forEach((id, j) => POS[id] = [cx, j ? 372 : 66]);
+    const part = new Set(rec ? rec.participants : []), sig = rec?.signals || {}, act = rec?.actions || {};
+    const masked = o.agg === "secure_agg";
+    let L = "", Pk = "", Hs = "";
+    Object.keys(POS).map(Number).forEach(id => {
+      const [x, y] = POS[id], inc = id >= 1000 || o.include.includes(id), on = part.has(id), ev = rec?.events?.find(z => z.hid === id);
+      const evil = rec ? rec.evil.includes(id) : (o.attack !== "none" && o.attack !== "sybil" && id === 3 && inc);
+      const a = act[id], scored = on && (k === "score" || k === "aggregate") && !!a;
+      const lc = scored ? ACOL[a] : on && ["upload", "score", "aggregate"].includes(k) ? "var(--pri)" : "var(--line)";
+      const lw = scored && sig[id] ? 1.5 + 5 * sig[id].weight : on && k ? 2.5 : 1.5;
+      L += `<line x1="${x}" y1="${y}" x2="${cx}" y2="${cy}" stroke="${lc}" stroke-width="${lw}" stroke-linecap="round" ${on || !rec ? "" : 'stroke-dasharray="4 6"'} opacity="${inc ? 1 : 0.35}"/>`;
+      const pt = s => [cx + (x - cx) * s, cy + (y - cy) * s], pr = 5 + Math.min(7, (rec?.norms?.[id] ?? 0.25) * 14);
+      const pc = scored ? ACOL[a] : "var(--info)";
+      if (on && k === "broadcast") { const [X, Y] = pt(0.22 + 0.5 * e); Pk += `<g transform="translate(${X.toFixed(1)},${Y.toFixed(1)})" opacity="${t > 0.92 ? (1 - t) * 12 : 1}"><rect x="-12" y="-9" width="24" height="18" rx="5" fill="var(--pri)" stroke="var(--sf)" stroke-width="2"/><text y="4" text-anchor="middle" style="fill:var(--onpri);font:600 11px 'Source Code Pro',monospace">θ</text></g>`; }
+      if (on && k === "upload") { const [X, Y] = pt(0.72 - 0.42 * e); Pk += pkt(X, Y, pr, pc, masked); }
+      if (on && k === "score") {
+        const [X, Y] = pt(0.3); Pk += pkt(X, Y, pr, pc, masked);
+        if (sig[id]) Pk += `<text x="${X.toFixed(1)}" y="${(Y - pr - 6).toFixed(1)}" text-anchor="middle" style="fill:${ACOL[a]};font:600 12px 'Source Code Pro',monospace" opacity="${Math.min(1, t * 3).toFixed(2)}">${Math.round(sig[id].score * 100)}</text>`;
+        else if (masked) Pk += `<text x="${X.toFixed(1)}" y="${(Y - pr - 6).toFixed(1)}" text-anchor="middle" style="fill:var(--soft);font:11px 'Instrument Sans',sans-serif">masked</text>`;
+      }
+      if (on && k === "aggregate") { const [X, Y] = rec.accepted === false ? pt(0.3 + 0.35 * e) : pt(0.3 * (1 - e)); Pk += `<g opacity="${(1 - e).toFixed(2)}">${pkt(X, Y, pr, pc, masked)}</g>`; }
+      Hs += hospCard(id, x, y, cw, { inc, on, ev, evil, k, t, a, sig: sig[id] });
+    });
+    const r = rec?.round;
+    const sub = !rec ? `global model v${tf ? tf.round : 0}` : { broadcast: `sending v${r - 1}`, train: "waiting for updates", dp: "waiting for updates", quorum: "quorum lost",
+      upload: masked ? "receiving masked updates" : "receiving updates", score: o.agg === "trust" ? "scoring updates" : masked ? "adding masked updates" : "combining updates",
+      aggregate: rec.accepted === false ? `rejected · keeps v${r - 1}` : t > 0.45 ? `v${r} · AUC ${f3(rec.auc)}` : "aggregating" }[k];
+    const pulse = k === "aggregate" && rec.accepted !== false ? `<circle cx="${cx}" cy="${cy}" r="${(44 + 60 * e).toFixed(1)}" fill="none" stroke="var(--pri)" stroke-width="2" opacity="${(1 - e).toFixed(2)}"/>` : "";
+    const coord = `${pulse}<rect x="${cx - 80}" y="${cy - 32}" width="160" height="64" rx="14" fill="var(--pri)"/><text x="${cx}" y="${cy - 6}" text-anchor="middle" style="fill:var(--onpri);font:600 14px 'Instrument Sans',sans-serif">Coordinator</text><text x="${cx}" y="${cy + 14}" text-anchor="middle" style="fill:var(--onpri);opacity:.92;font:12px 'Instrument Sans',sans-serif">${esc(sub)}</text>`;
+    const title = rec && NW >= 760 ? `<text x="14" y="${NH - 14}" style="fill:var(--soft);font:500 12px 'Instrument Sans',sans-serif">Round ${r} · step ${curPhase + 1}/${curPhases.length} · ${esc(ph.label)}</text>` : "";
+    sv.innerHTML = L + coord + Hs + Pk + title;
+  }
+  function narrate() {
+    const R = tRounds(), ph = curPhase >= 0 ? curPhases?.[curPhase] : null, o = O();
+    $("stageNote").innerHTML = ph ? `<b>Round ${curRec.round} · step ${curPhase + 1} of ${curPhases.length}: ${esc(ph.label)}</b><br>${esc(ph.text)}`
+      : tf && tf.round >= R ? `<b>Run complete — ${tf.round} rounds.</b><br>Final ROC-AUC ${f3(tf.history.at(-1).auc)}. Change the strategy, privacy settings or adversary and run again to compare.`
+      : tf ? `<b>Paused after round ${tf.round}.</b><br>Press Resume to continue.`
+      : `<b>Ready.</b><br>Choose a configuration and press Start experiment. Open “Adversary” to inject an attack and watch what each strategy does with it.`;
+    const before = ph && ph.k !== "aggregate", v = tf ? (before ? curRec.round - 1 : tf.round) : 0, h = tf?.history[v];
+    const rows = [["Round", `${ph ? curRec.round : tf ? tf.round : 0} / ${R}`], ["Global model", `v${v}`], ["ROC-AUC", h ? f3(h.auc) : "—"]];
+    const early = ph && ["broadcast", "train"].includes(ph.k), epsSrc = early ? tf.history[curRec.round - 1]?.eps : curRec?.eps;
+    if (o.dp) rows.push(["Highest ε spent", (epsSrc ? f2(Math.max(...Object.values(epsSrc))) : "0.00") + (o.epsLimit ? ` / ${o.epsLimit}` : "")]);
+    if (curRec && Object.keys(curRec.actions || {}).length && !(ph && !["score", "aggregate"].includes(ph.k))) { const a = Object.values(curRec.actions); rows.push(["Updates accepted", `${a.filter(x => x === "accept").length} / ${a.length}`]); }
+    rows.push(["Patient rows shared", "0"]);
+    $("stageSteps").className = "rows";
+    $("stageSteps").innerHTML = rows.map(([a, b]) => `<div><span class="sub">${a}</span><span class="mono">${esc(b)}</span></div>`).join("");
+  }
+  const GEN = o => ["Broadcast model", "Local training", ...(o.dp ? ["Clip + add noise"] : []), "Send updates", o.agg === "trust" ? "Trust scoring" : o.agg === "secure_agg" ? "Masks cancel in the sum" : "Combine updates", "New global model"];
+  function tHeader() {
+    const o = O(), R = tRounds(), live = curPhase >= 0 && curRec, r = live ? curRec.round : tf ? tf.round : 0;
+    const done = tf && tf.round >= R && !live, quorum = live && curPhases[curPhase].k === "quorum";
+    $("tState").className = "chip " + (done ? "ok" : quorum ? "warn" : tRunning ? "info" : "");
+    $("tState").innerHTML = done ? `${ms("check_circle")}Complete · ${tf.round} rounds` : tf ? `${ms("sync")}${tRunning ? "Active" : "Paused"} · Round ${r} / ${R}` : "Idle";
+    $("tName").textContent = `Live run · ${AGGNAME[o.agg]}${o.dp ? " + DP" : ""}${o.attack !== "none" ? " · under attack" : ""}`;
     $("tMeta").textContent = `${o.include.length}/4 clients · ${o.epochs} local epoch${o.epochs > 1 ? "s" : ""}${o.dp ? ` · σ ${o.dp.sigma}${o.epsLimit ? ` · ε ≤ ${o.epsLimit}` : ""}` : ""}`;
-    $("tBar").style.width = (tf ? r / R * 100 : 0) + "%";
-    $("tSteps").innerHTML = STEPS.map((s, i) => {
-      const st = phase == null ? (done ? "done" : "") : i < phase ? "done" : i === phase ? "now" : "";
-      const lbl = i === 1 ? `${s} (${o.epochs})` : i === 2 ? (o.agg === "secure_agg" ? "Secure aggregation" : o.agg === "trust" ? "Trust scoring & aggregation" : "Aggregation") : s;
-      return `<span class="${st}">${ms(st === "done" ? "check_circle" : st === "now" ? "pending" : "radio_button_unchecked")}${i + 1}. ${esc(lbl)}</span>`;
+    $("tBar").style.width = (done ? 100 : live ? (r - 1 + (curPhase + 1) / curPhases.length) / R * 100 : tf ? tf.round / R * 100 : 0) + "%";
+    const labels = live ? curPhases.map(p => p.label) : GEN(o);
+    $("tSteps").innerHTML = labels.map((s, i) => {
+      const st = done ? "done" : !live ? "" : i < curPhase ? "done" : i === curPhase ? "now" : "";
+      return `<span class="${st}">${ms(st === "done" ? "check_circle" : st === "now" ? "pending" : "radio_button_unchecked")}${i + 1}. ${esc(s)}</span>`;
     }).join("");
-    $("tPauseText").textContent = tRunning ? "Pause round" : tf && !done ? "Resume" : "Pause round";
+    $("tPauseText").textContent = tRunning ? "Pause" : tf && !done ? "Resume" : "Pause";
     $("tPauseIcon").textContent = tRunning ? "pause" : "play_arrow";
     $("tPause").disabled = !tf || done;
-    if (skipped) $("tState").className = "chip warn";
   }
   function tDraw() {
     const R = tRounds(), h = tf ? tf.history : [];
     lineChart($("tLoss"), { series: [{ color: C.info, pts: h.map(x => [x.round, x.val_loss]), endDot: true }], xMin: 0, xMax: R, xname: "Round", yTicks: 3 });
-    lineChart($("tAuc"), { series: [{ color: C.pri, pts: h.map(x => [x.round, x.auc]), endDot: true, area: true }], xMin: 0, xMax: R, yMin: 0.5, yMax: 1, xname: "Round", yTicks: 3 });
+    lineChart($("tAuc"), { series: [{ color: C.pri, pts: h.map(x => [x.round, x.auc]), endDot: true, area: true }], xMin: 0, xMax: R, yMin: 0, yMax: 1, xname: "Round", yTicks: 2, hlines: [{ y: 0.5, label: "coin flip" }] });
     const last = h.at(-1);
     $("tLossV").textContent = last ? last.val_loss.toFixed(3) : "—";
     $("tAucV").textContent = last ? f3(last.auc) : "—";
-    const o = tOpts();
+    const o = O();
     $("tRoundTitle").textContent = last && last.round ? `Round ${last.round} participating clients` : "Participating clients";
-    $("tQuorum").textContent = last && last.round ? `${last.participants.length} / ${o.include.length} quorum ${last.skipped ? "lost" : "met"}` : "";
-    $("tClients").innerHTML = SIMNET.map(hh => {
-      const id = hh.hid, inc = o.include.includes(id), ev = last?.events?.find(e => e.hid === id), on = last?.participants?.includes(id);
-      const st = !inc ? ["", "Not selected"] : !last || !last.round ? ["", "Waiting"] : ev ? ["warn", ev.event === "budget exhausted" ? "Blocked · budget" : ev.event] : on ? (last.actions?.[id] && last.actions[id] !== "accept" ? [last.actions[id], last.actions[id]] : ["ok", "Submitted"]) : ["", "Idle"];
-      return `<tr><td>${esc(hh.name)}<small>${node(id)}</small></td><td><span class="chip ${st[0]}">${esc(st[1])}</span></td><td class="n">${hh.n}</td><td class="n">${on && last.norms ? last.norms[id].toFixed(3) : "—"}</td><td class="n">${o.dp && last?.eps ? f2(last.eps[id]) : "—"}</td></tr>`;
+    $("tQuorum").textContent = last && last.round ? `${last.participants.length} / ${o.include.length + (last.participants.filter(i => i >= 1000).length)} quorum ${last.skipped ? "lost" : "met"}` : "";
+    const rowsIds = [...SIMNET.map(x => x.hid), ...(last?.participants || []).filter(i => i >= 1000)];
+    $("tClients").innerHTML = rowsIds.map(id => {
+      const hh = SIMNET[id], inc = id >= 1000 || o.include.includes(id), ev = last?.events?.find(e => e.hid === id), on = last?.participants?.includes(id), a = last?.actions?.[id];
+      const st = !inc ? ["", "Not selected"] : !last || !last.round ? ["", "Waiting"] : ev ? ["warn", ev.event === "budget exhausted" ? "Blocked · budget" : ev.event] : on ? (a && a !== "accept" ? [a, a] : ["ok", "Submitted"]) : ["", "Idle"];
+      const evil = last?.evil?.includes(id);
+      return `<tr><td>${esc(nameOf(id))}${evil ? ' <span class="chip evil">attacker</span>' : ""}<small>${node(id)}</small></td><td><span class="chip ${st[0]}">${esc(st[1])}</span></td><td class="n">${hh ? hh.n : "—"}</td><td class="n">${on && last.norms ? last.norms[id].toFixed(3) : "—"}</td><td class="n">${o.dp && last?.eps && hh ? f2(last.eps[id]) : "—"}</td></tr>`;
     }).join("");
   }
   function tLog(rec) {
@@ -166,35 +297,49 @@
     $("tLog").insertAdjacentHTML("afterbegin", L.map(([c, i, t, s]) => `<div class="ev ${c}">${ms(i)}<div>${esc(t)}${s ? `<small>${esc(s)}</small>` : ""}</div></div>`).join(""));
     while ($("tLog").children.length > 8) $("tLog").lastElementChild.remove();
   }
-  function tReset() {
-    tRunning = false; clearTimeout(tTimer); tf = null;
-    $("tLog").innerHTML = `<p class="sub">Start an experiment to see quorum, budget and aggregation events.</p>`;
-    tHeader(null); tDraw();
+  // ---- run loop: simulator computes the round, the stage plays it back
+  function play(ph, token) {
+    return new Promise(res => {
+      const dur = ph.d / speed(), t0 = performance.now();
+      const f = now => {
+        if (token !== runId) return res(false);
+        stageT = reduce ? 1 : Math.min(1, (now - t0) / dur); drawStage();
+        if (stageT < 1) frameReq = requestAnimationFrame(f); else setTimeout(() => res(token === runId), (reduce ? 700 : 150) / speed());
+      };
+      frameReq = requestAnimationFrame(f);
+    });
   }
-  function tTick() {
-    if (!tRunning) return;
-    if (tf.round >= tRounds()) { tRunning = false; tHeader(null); return; }
-    const gap = reduce ? 0 : 90; let ph = 0;
-    const phase = () => {
-      if (!tRunning) { tHeader(null); return; }
-      tHeader(ph);
-      if (ph === 1) { const rec = tf.step(); tDraw(); tLog(rec); }
-      if (ph++ < 3) tTimer = setTimeout(phase, gap); else tTimer = setTimeout(tTick, gap);
-    };
-    phase();
+  async function runLoop(token) {
+    while (token === runId && tf.round < tRounds()) {
+      const rec = tf.step();
+      curRec = rec; curPhases = phasesFor(rec, runOpts);
+      for (let i = 0; i < curPhases.length; i++) {
+        curPhase = i; stageT = 0; tHeader(); narrate();
+        if (!(await play(curPhases[i], token))) return;
+        while (!tRunning) { tHeader(); narrate(); await new Promise(r => resume = r); if (token !== runId) return; tHeader(); }
+      }
+      tDraw(); tLog(rec);
+    }
+    if (token === runId) { tRunning = false; curPhase = -1; tHeader(); narrate(); drawStage(); }
+  }
+  function tReset() {
+    runId++; tRunning = false; cancelAnimationFrame(frameReq); if (resume) { const r = resume; resume = null; r(); }
+    tf = null; runOpts = null; curRec = null; curPhases = null; curPhase = -1; stageT = 0;
+    $("tLog").innerHTML = `<p class="sub">Start an experiment to see quorum, budget and aggregation events.</p>`;
+    tHeader(); tDraw(); narrate(); drawStage();
   }
   function tStart() {
     tReset();
     const o = tOpts();
     if (o.include.length < 2) return;
-    tf = new S.Federation(o); tRunning = true; tHeader(0); tDraw(); tTick();
+    runOpts = o; tf = new S.Federation(o); tRunning = true; tHeader(); tDraw(); runLoop(runId);
   }
-  $("tForm").onsubmit = e => { e.preventDefault(); tStart(); };
-  $("tPause").onclick = () => { if (!tf) return; tRunning = !tRunning; if (tRunning) tTick(); else { clearTimeout(tTimer); tHeader(null); } };
+  $("tForm").onsubmit = e => { e.preventDefault(); tStart(); if (innerWidth < 1100) $("stage").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); };
+  $("tPause").onclick = () => { if (!tf) return; tRunning = !tRunning; if (tRunning && resume) { const r = resume; resume = null; r(); } tHeader(); narrate(); };
   $("tReset").onclick = tReset;
   $("ovRun").onclick = () => { location.hash = "training"; tStart(); };
-  ["tSigma", "tBudget", "tDp", "tRounds", "tEpochs", ...SIMNET.map(h => "tH" + h.hid)].forEach(id => $(id).addEventListener("input", () => { tLabels(); if (!tRunning) tHeader(null); }));
-  document.querySelectorAll("input[name=agg]").forEach(r => r.addEventListener("change", () => { if (!tRunning) tHeader(null); }));
+  ["tSigma", "tBudget", "tDp", "tRounds", "tEpochs", "tAttack", ...SIMNET.map(h => "tH" + h.hid)].forEach(id => $(id).addEventListener("input", () => { tLabels(); if (!tf) { tHeader(); narrate(); drawStage(); } }));
+  document.querySelectorAll("input[name=agg]").forEach(r => r.addEventListener("change", () => { if (!tf) { tHeader(); drawStage(); } }));
   tLabels(); tReset();
 
   // ======================================================= SECURITY sandbox
@@ -245,7 +390,6 @@
       return `<tr><td>${esc(nameOf(id))}${bad ? ' <span class="chip evil">attacker</span>' : ""}<small>${node(id)}</small></td><td class="n" style="color:${col}">${sc == null ? "—" : `${sc} / 100`}</td><td class="n">${g ? f3(g.V) : "—"}</td><td class="n">${rec.norms ? rec.norms[id].toFixed(3) : "—"}</td><td>${g ? `<span class="chip ${g.action}">${g.action === "accept" ? "Accepted" : g.action === "downweight" ? "Down-weighted" : g.action === "flag" ? "Flagged for review" : "Quarantined"}</span>` : '<span class="chip">Not scored</span>'}</td></tr>`;
     }).join("");
   }
-  const ACOL = { accept: "var(--ok)", downweight: "var(--warn)", flag: "var(--s3)", quarantine: "var(--err)" };
   const netRO = new ResizeObserver(() => drawNet(lastRec)); netRO.observe($("net"));
   function building(x, y, label, sub, col, evil, w) {
     return `<g transform="translate(${x - 48},${y - 34})"><ellipse cx="48" cy="66" rx="50" ry="6" fill="var(--cont)"/>
