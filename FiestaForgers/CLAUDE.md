@@ -36,6 +36,8 @@ api/           FastAPI: /results, /run/attack, /ledger, /ledger/project, /passpo
 dashboard/     Streamlit app.py (6 pages + live Attack Lab), reads results/*.json
 tests/         pytest: core, run_all --quick, API, dashboard AppTest (all pages)
 docs/          build_readme.py renders README.md from results/*.json (never hand-edit README numbers)
+web/           interactive website: sim.js = JS port of medfed (live lab in browser), app.js, build_data.py
+               (results -> web/data.json), bundle.py -> web/dist/medfederate.html (single file). tests/test_web.py checks JS eps/secure-agg vs Python.
 
 ## Status at hand-off
 DONE + smoke-tested (experiments/smoke.py): data, model, FedAvg/FedProx, DP-SGD + ledger, secure-agg sim (matches plain FedAvg to ~1e-4), robust aggregators, trust engine, attacks.

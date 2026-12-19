@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedFederate</title>
+<meta name="claude:search" content="A federated-learning control centre for four simulated hospitals that train a heart-disease risk model without sharing patient rows. Run training, privacy and poisoning-attack simulations live in the browser, and browse measured results on overview, training, privacy, security, analytics, consensus and governance pages. Styled as a clean macOS-like healthcare dashboard in teal and grey with a sidebar, metric cards and charts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..500,0..1&display=block" rel="stylesheet">
+<script>try{const t=localStorage.getItem("medfederate-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f5f5f7,#141517);--sf:light-dark(#ffffff,#1c1d20);--low:light-dark(#f9f9fb,#18191c);--cont:light-dark(#f2f2f5,#24262a);--high:light-dark(#e8e8ed,#2c2e33);
+  --ink:light-dark(#1d1d1f,#f2f2f7);--soft:light-dark(#525258,#a1a1a6);--outl:light-dark(#86868b,#6e6e73);--line:light-dark(#d2d2d7,#383a3f);
+  --pri:light-dark(#006761,#54bbb2);--onpri:light-dark(#ffffff,#003733);--pc:light-dark(#e0f2f1,#0f3d39);--onpc:light-dark(#003733,#b2fff6);--teal:#0f8b83;
+  --info:light-dark(#0a66c2,#58a6ff);--ic:light-dark(#e8f2fc,#142b47);--onic:light-dark(#084282,#cfe6ff);
+  --ok:light-dark(#047857,#34d399);--okc:light-dark(#e6f6f0,#0f3528);--onokc:light-dark(#064e3b,#a7f3d0);
+  --warn:light-dark(#b45309,#fbbf24);--wc:light-dark(#fef3c7,#3b280e);--onwc:light-dark(#78350f,#fde68a);
+  --err:light-dark(#ba1a1a,#ff6b6b);--ec:light-dark(#fee2e2,#3f1517);--onec:light-dark(#7f1d1d,#fecaca);
+  --s2:light-dark(#7a5af8,#a993ff);--s3:light-dark(#c2410c,#fb923c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/20px "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{margin:0;font-weight:600}
+h1{font-size:34px;line-height:40px;letter-spacing:-.5px}
+h2{font-size:18px;line-height:24px;letter-spacing:-.2px}
+h3{font-size:15px;line-height:20px}
+p{margin:0}
+a{color:var(--pri)}
+.mono{font-family:"Source Code Pro",ui-monospace,Consolas,monospace;font-weight:500}
+.ms{font-family:"Material Symbols Outlined";font-weight:400;font-style:normal;display:inline-block;width:1em;height:1em;line-height:1;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:middle;font-size:19px;font-variation-settings:'FILL' 0,'wght' 400,'opsz' 20;flex:none}
+.sub{color:var(--soft);font-size:13px;line-height:18px}
+.scroll{overflow-x:auto}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;height:56px;background:var(--sf);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 16px}
+.lights{display:flex;gap:8px;padding-right:6px}.lights i{width:12px;height:12px;border-radius:50%;display:block}
+.brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;white-space:nowrap}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:var(--ic);color:var(--onic);font-size:12px;font-weight:500;white-space:nowrap}
+.badge .ms{font-size:14px}
+.grow{flex:1}
+.ib{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:var(--soft);cursor:pointer}
+.ib:hover{background:var(--cont)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+/* shell */
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100% - 56px)}
+aside{background:var(--low);border-right:1px solid var(--line);padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto}
+aside nav{display:flex;flex-direction:column;gap:2px}
+aside nav a{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;color:var(--soft);text-decoration:none;font-size:13px;font-weight:500;min-height:36px}
+aside nav a:hover{background:var(--cont);color:var(--ink)}
+aside nav a[aria-current=page]{background:var(--pc);color:var(--onpc)}
+aside nav a .cnt{margin-left:auto;background:var(--wc);color:var(--onwc);border-radius:99px;padding:0 7px;font-size:12px}
+.zero{border:1px solid var(--line);background:var(--sf);border-radius:12px;padding:12px;font-size:12px;line-height:16px;color:var(--soft)}
+.zero b{display:flex;gap:6px;align-items:center;color:var(--ink);font-weight:500;margin-bottom:4px}.zero .ms{font-size:15px;color:var(--ok)}
+main{padding:24px clamp(16px,2.5vw,32px) 48px;max-width:1320px;width:100%}
+.view{display:none;flex-direction:column;gap:24px}.view.on{display:flex}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.head p{color:var(--soft);font-size:15px;line-height:22px;margin-top:4px;max-width:72ch}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* cards */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:12px}
+.card.flush{padding:0;overflow:hidden}
+.card.flush>.ch{padding:20px 24px 12px}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ch .ms{color:var(--teal);font-size:20px}
+.kv{font-size:34px;line-height:40px;font-weight:600;letter-spacing:-.5px}
+.kv.mono{font-size:30px;letter-spacing:0}
+.krow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:16px;align-items:start}
+.g2e{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:16px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;font-size:12px;line-height:18px;font-weight:500;white-space:nowrap;background:var(--cont);color:var(--soft)}
+.chip .ms{font-size:14px}
+.chip.ok,.chip.accept{background:var(--okc);color:var(--onokc)}
+.chip.info{background:var(--ic);color:var(--onic)}
+.chip.warn,.chip.downweight{background:var(--wc);color:var(--onwc)}
+.chip.err,.chip.quarantine,.chip.flag{background:var(--ec);color:var(--onec)}
+.chip.pri{background:var(--pc);color:var(--onpc)}
+.chip.evil{background:var(--ink);color:var(--sf)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--sf);color:var(--ink);font-weight:500;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{background:var(--cont)}
+.btn.p{background:var(--pri);border-color:var(--pri);color:var(--onpri)}.btn.p:hover{filter:brightness(1.08)}
+.btn.d{background:var(--ec);border-color:transparent;color:var(--onec)}
+.btn.w{width:100%}
+.btn:disabled{opacity:.5;cursor:default}
+.btn .ms{font-size:18px}
+.sum{background:var(--low);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:13px;line-height:19px}
+.sum b{font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--soft)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:16px;height:0;border-top:2px solid}
+.legend i.dash{border-top-style:dashed}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{font-weight:500;color:var(--soft);font-size:12px;text-align:left;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--low);white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right}
+td.n{font-family:"Source Code Pro",ui-monospace,monospace;font-weight:500}
+td small{display:block;color:var(--soft);font-family:"Source Code Pro",ui-monospace,monospace;font-size:12px}
+/* bars */
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:13px}
+.bar .tr{height:8px;background:var(--cont);border-radius:99px;overflow:hidden}
+.bar .fl{height:100%;background:var(--outl);border-radius:99px}
+.bar .fl.em{background:var(--pri)}.bar .fl.pk{background:var(--warn)}.bar .fl.bad{background:var(--err)}
+.bar b{text-align:right;font-family:"Source Code Pro",ui-monospace,monospace;font-weight:500}
+.meter{height:8px;background:var(--cont);border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;background:var(--pri);border-radius:99px;transition:width .3s}
+.rows{display:flex;flex-direction:column}
+.rows>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.rows>div:first-child{border-top:0}
+.rows small{display:block;color:var(--soft);font-size:12px}
+.lst{display:flex;flex-direction:column;gap:8px}
+.ev{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:13px;line-height:18px}
+.ev .ms{font-size:18px}
+.ev.warn{background:var(--wc);color:var(--onwc);border-color:transparent}
+.ev.ok .ms{color:var(--ok)}.ev.err .ms{color:var(--err)}.ev.info .ms{color:var(--info)}
+.ev small{display:block;color:var(--soft);font-size:12px}.ev.warn small{color:inherit;opacity:.85}
+/* charts */
+.chart{width:100%;display:block;overflow:visible}
+.chart text{font:11px "Source Code Pro",ui-monospace,monospace;fill:var(--soft)}
+.chart .lbl{font:500 12px "Instrument Sans",sans-serif}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--sf);padding:6px 9px;border-radius:6px;font-size:12px;line-height:17px;display:none;z-index:60;max-width:260px}
+/* training */
+.steps{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:13px}
+.steps span{display:flex;align-items:center;gap:6px;color:var(--soft)}
+.steps span.done{color:var(--ok)}.steps span.now{color:var(--info);font-weight:500}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>label,.flabel{font-size:13px;font-weight:500}
+select,input[type=number]{min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--sf);width:100%}
+input[type=range]{width:100%;accent-color:var(--pri);height:24px}
+.radios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.radio{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--low);cursor:pointer;font-size:13px;line-height:18px}
+.radio input{margin:2px 0 0;accent-color:var(--pri);width:16px;height:16px;flex:none}
+.radio small{display:block;color:var(--soft);font-size:12px;line-height:16px}
+.radio:has(input:checked){border:2px solid var(--pri);background:var(--pc);padding:9px 11px}
+.checks{display:flex;flex-direction:column;gap:6px}
+.chk{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--low);cursor:pointer;font-size:13px;min-height:40px}
+.chk input{width:18px;height:18px;accent-color:var(--pri);margin:0;flex:none}
+.chk .mono{margin-left:auto;color:var(--soft);font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+details.adv{border:1px solid var(--line);border-radius:8px;background:var(--low)}
+details.adv summary{padding:10px 12px;cursor:pointer;font-size:13px;font-weight:500}
+details.adv>div{padding:4px 12px 12px;display:flex;flex-direction:column;gap:10px}
+.val{font-family:"Source Code Pro",ui-monospace,monospace;color:var(--pri)}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{min-height:32px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--sf);font-size:12px;cursor:pointer}
+.presets button:hover{background:var(--pc);border-color:var(--pri)}
+.result{border-radius:10px;padding:12px 14px;font-size:13px;line-height:19px}
+.result.ok{background:var(--okc);color:var(--onokc)}.result.bad{background:var(--ec);color:var(--onec)}.result.idle{background:var(--low);border:1px solid var(--line);color:var(--soft)}
+.result b{display:block;font-weight:600;margin-bottom:2px}
+#net{width:100%;height:auto;display:block}
+.heat td{text-align:center;font-family:"Source Code Pro",ui-monospace,monospace;font-weight:500;font-size:12px;padding:9px 6px}
+.heat td:first-child{text-align:left;font-family:inherit;font-weight:500;padding-left:24px;white-space:nowrap}
+.heat th{text-align:center;padding-inline:6px}.heat th:first-child{text-align:left;padding-left:24px}
+pre{margin:0;background:var(--low);border:1px solid var(--line);border-radius:8px;padding:12px;font:12px/18px "Source Code Pro",ui-monospace,monospace;overflow:auto;max-height:320px}
+ul.lim{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;line-height:21px;font-size:14px}
+/* help popover */
+#help{position:fixed;top:64px;right:16px;z-index:50;width:min(420px,calc(100vw - 32px));max-height:calc(100vh - 80px);overflow:auto;background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:16px 20px;box-shadow:0 12px 40px rgb(0 0 0/.18)}
+#help dl{margin:8px 0 0;display:grid;gap:10px}#help dt{font-weight:600}#help dd{margin:0;color:var(--soft);font-size:13px;line-height:19px}
+.scrim{display:none}
+@media(max-width:1180px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:1024px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  aside{position:fixed;left:0;top:56px;z-index:40;width:260px;transform:translateX(-105%);transition:transform .2s cubic-bezier(.2,0,0,1);box-shadow:0 8px 30px rgb(0 0 0/.2)}
+  body.nav aside{transform:none}
+  body.nav .scrim{display:block;position:fixed;inset:56px 0 0;z-index:35;background:rgb(0 0 0/.25)}
+}
+@media(max-width:760px){.g2e{grid-template-columns:minmax(0,1fr)}.lights,.topbar .badge{display:none}h1{font-size:28px;line-height:34px}.kv{font-size:28px;line-height:34px}.kv.mono{font-size:24px}
+  .card{padding:16px}.card.flush>.ch{padding:16px 16px 10px}th,td{padding-inline:10px}select,input[type=number]{font-size:16px}.radios{grid-template-columns:minmax(0,1fr)}
+  .bar{grid-template-columns:minmax(0,120px) minmax(0,1fr) 52px}}
+@media(max-width:480px){.kpis{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="lights" aria-hidden="true"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+  <button class="ib" id="navBtn" type="button" aria-label="Toggle navigation" aria-expanded="false"><span class="ms" aria-hidden="true">dock_to_left</span></button>
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#0F8B83"/><path d="M14 7.5V20.5M7.5 14H20.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="14" cy="14" r="9.25" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" fill="none"/></svg>
+    MedFederate <span class="badge"><span class="ms" aria-hidden="true">science</span>Synthetic data</span>
+  </div>
+  <span class="grow"></span>
+  <button class="ib" id="themeBtn" type="button" aria-label="Toggle dark mode"><span class="ms" aria-hidden="true" id="themeIcon">dark_mode</span></button>
+  <button class="ib" id="helpBtn" type="button" aria-label="Plain-language glossary" aria-expanded="false"><span class="ms" aria-hidden="true">help</span></button>
+</header>
+<div class="scrim" id="scrim"></div>
+<div id="help" hidden role="dialog" aria-label="Glossary">
+  <div class="ch"><h2>Plain-language glossary</h2><button class="ib" id="helpClose" type="button" aria-label="Close glossary"><span class="ms" aria-hidden="true">close</span></button></div>
+  <dl>
+    <dt>Federated learning</dt><dd>Each hospital trains the model on its own patients and sends back only the change to the model. Patient rows never leave the hospital.</dd>
+    <dt>ROC-AUC</dt><dd>How well the model ranks at-risk patients above others: 0.5 is a coin flip, 1.0 is perfect.</dd>
+    <dt>FedAvg / FedProx</dt><dd>FedAvg averages the hospitals' updates, weighted by size. FedProx adds a pull towards the shared model so very different hospitals don't drift apart.</dd>
+    <dt>Differential privacy (ε, δ, σ)</dt><dd>Noise (σ) is added to training so no single patient's record noticeably changes the model. ε measures the privacy spent — lower is stronger; δ is the small chance the guarantee fails.</dd>
+    <dt>Privacy ledger</dt><dd>Keeps each hospital's running ε total and blocks a hospital before a round would take it over its budget.</dd>
+    <dt>Trust score</dt><dd>Combines four signals per update — well-formed, consistent with others, sensible size, reliable over time — to accept, down-weight, flag or quarantine it. A signal for review, never proof of malice.</dd>
+    <dt>Secure aggregation</dt><dd>Updates are masked so the coordinator sees only their sum. Here it is simulated.</dd>
+    <dt>Membership inference</dt><dd>An attack that guesses whether a given patient was in the training data. An attack AUC near 0.5 means it is guessing.</dd>
+    <dt>Drift (PSI)</dt><dd>How different one hospital's patient mix is from the network, computed on noisy histograms only.</dd>
+  </dl>
+</div>
+<div class="shell">
+<aside id="side" aria-label="Primary navigation">
+  <nav id="nav">
+    <a href="#overview"><span class="ms" aria-hidden="true">dashboard</span>Overview</a>
+    <a href="#network"><span class="ms" aria-hidden="true">domain</span>Hospital Network</a>
+    <a href="#training"><span class="ms" aria-hidden="true">hub</span>Federated Training</a>
+    <a href="#privacy"><span class="ms" aria-hidden="true">shield_lock</span>Privacy Center</a>
+    <a href="#security"><span class="ms" aria-hidden="true">verified_user</span>Security Center<span class="cnt" id="secCount" hidden></span></a>
+    <a href="#analytics"><span class="ms" aria-hidden="true">monitoring</span>Model Analytics</a>
+    <a href="#consensus"><span class="ms" aria-hidden="true">fact_check</span>Clinical Consensus</a>
+    <a href="#governance"><span class="ms" aria-hidden="true">gavel</span>Model Governance</a>
+    <a href="#about"><span class="ms" aria-hidden="true">info</span>About &amp; limits</a>
+  </nav>
+  <div class="zero"><b><span class="ms" aria-hidden="true">lock</span>Zero raw records shared</b>Simulated hospitals with synthetic patients. Only model updates and noisy aggregates cross the network.</div>
+</aside>
+<main id="main">
+
+<!-- ============================== OVERVIEW -->
+<section class="view" id="v-overview" aria-labelledby="h-overview">
+  <div class="head">
+    <div><h1 id="h-overview">Network Overview</h1><p>Federated heart-disease risk modelling across 4 simulated hospitals. Only model updates leave each hospital — never patient rows.</p></div>
+    <div class="acts"><span class="chip ok"><span class="ms" aria-hidden="true">check_circle</span>Federation healthy · Synthetic data</span>
+      <button class="btn p" id="ovRun" type="button"><span class="ms" aria-hidden="true">play_arrow</span>New training round</button></div>
+  </div>
+  <div class="kpis">
+    <div class="card"><div class="ch"><h3>Connected hospitals</h3><span class="ms" aria-hidden="true">domain</span></div><div class="krow"><div class="kv">4 / 4</div><span class="chip ok"><span class="ms" aria-hidden="true">check_circle</span>Online</span></div><p class="sub">Simulated nodes · own rows stay local</p></div>
+    <div class="card"><div class="ch"><h3>Global model ROC-AUC</h3><span class="ms" aria-hidden="true">monitoring</span></div><div class="krow"><div class="kv" id="kAuc">—</div><span class="chip ok" id="kGain"></span></div><p class="sub">Balanced test population · not a diagnosis</p></div>
+    <div class="card"><div class="ch"><h3>Privacy budget (ledger demo)</h3><span class="ms" aria-hidden="true">shield_lock</span></div><div class="krow"><div class="kv mono" id="kEps">—</div><span class="chip info">Ledger active</span></div><p class="sub" id="kEpsSub"></p></div>
+    <div class="card"><div class="ch"><h3>Attacks contained</h3><span class="ms" aria-hidden="true" style="color:var(--warn)">gpp_maybe</span></div><div class="krow"><div class="kv" id="kAtk">—</div><span class="chip pri">Trust engine v2</span></div><p class="sub" id="kAtkSub"></p></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div><h2>Federated convergence</h2><p class="sub">Test ROC-AUC by round, federated vs the average hospital alone (mean over seeds)</p></div>
+      <div class="legend" id="ovLegend"></div>
+      <svg id="ovChart" class="chart" height="230" role="img" aria-label="Convergence chart"></svg>
+      <div class="sum" id="ovSum"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div><h2>Privacy budget</h2><p class="sub">Differential privacy (ε) spent in the ledger demo</p></div><span class="chip info"><span class="ms" aria-hidden="true">tune</span>Configured</span></div>
+      <div class="krow"><div class="kv mono" id="pbEps">—</div><span class="mono sub" id="pbMax"></span></div>
+      <div class="meter"><i id="pbBar" style="width:0"></i></div>
+      <p class="sub" id="pbNote"></p>
+      <div class="rows" id="pbRows"></div>
+      <a class="btn w" href="#privacy">Open Privacy Center <span class="ms" aria-hidden="true">arrow_forward</span></a>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card flush">
+      <div class="ch"><div><h2>Hospital network status</h2><p class="sub">Simulated institutions · synthetic data · no raw record access</p></div><span class="sub">4 institutions</span></div>
+      <div class="scroll"><table><thead><tr><th>Institution</th><th>Status</th><th class="n">AUC alone</th><th class="n">AUC federated</th><th class="n">ε spent</th></tr></thead><tbody id="ovHosp"></tbody></table></div>
+    </div>
+    <div class="stack">
+      <div class="card"><div class="ch"><h2>Security findings</h2><a href="#security" class="sub">View all</a></div><div class="lst" id="ovEvents"></div></div>
+      <div class="card"><div class="ch"><h2>Experiments</h2><a href="#about" class="sub">How to rerun</a></div><div class="rows" id="ovExps"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== NETWORK -->
+<section class="view" id="v-network" aria-labelledby="h-network">
+  <div class="head"><div><h1 id="h-network">Hospital Network</h1><p>Four simulated hospitals with deliberately different patients (non-IID), and the ways the network has been deployed beyond one process.</p></div></div>
+  <div class="kpis" id="hospCards"></div>
+  <div class="card flush">
+    <div class="ch"><div><h2>Population drift against the network</h2><p class="sub">PSI on noisy, binned histograms — no rows shared. Above 0.25 is a significant shift.</p></div></div>
+    <div class="scroll"><table id="driftTable"></table></div>
+  </div>
+  <div><h2 style="margin-bottom:12px">Deployment</h2><div class="kpis" id="deploy"></div></div>
+</section>
+
+<!-- ============================== TRAINING -->
+<section class="view" id="v-training" aria-labelledby="h-training">
+  <div class="head">
+    <div><h1 id="h-training">Federated Training Orchestrator</h1><p>Configure a federated run and watch it train live in your browser: same model, DP accountant and aggregators as the Python library.</p></div>
+    <div class="acts"><button class="btn" id="tPause" type="button"><span class="ms" aria-hidden="true" id="tPauseIcon">pause</span><span id="tPauseText">Pause round</span></button><button class="btn d" id="tReset" type="button"><span class="ms" aria-hidden="true">stop_circle</span>Reset run</button></div>
+  </div>
+  <div class="card">
+    <div class="krow"><div class="acts"><span class="chip info" id="tState">Idle</span><b id="tName">Live run</b></div><span class="mono sub" id="tMeta"></span></div>
+    <div class="meter"><i id="tBar" style="width:0"></i></div>
+    <div class="steps" id="tSteps"></div>
+  </div>
+  <div class="g2" style="grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)">
+    <form class="card" id="tForm">
+      <div><h2>Experiment configuration</h2><p class="sub">Queue a new federated run</p></div>
+      <div class="field"><span class="flabel">Clinical model</span><div class="sum">Heart-disease risk MLP · 12 features → 32 tanh units → 1 · 449 parameters</div></div>
+      <div class="field"><span class="flabel">Aggregation strategy</span>
+        <div class="radios">
+          <label class="radio"><input type="radio" name="agg" value="fedavg" id="aggFedavg" checked><span>FedAvg<small>Weighted averaging</small></span></label>
+          <label class="radio"><input type="radio" name="agg" value="fedprox" id="aggFedprox"><span>FedProx<small>μ = 0.01, for non-IID hospitals</small></span></label>
+          <label class="radio"><input type="radio" name="agg" value="trust" id="aggTrust"><span>Trust-weighted<small>Engine v2 scores each update</small></span></label>
+          <label class="radio"><input type="radio" name="agg" value="secure_agg" id="aggSecure"><span>Secure aggregation<small>Server sees only the sum (simulated)</small></span></label>
+        </div></div>
+      <div class="field"><span class="flabel">Participating hospitals (min quorum 2)</span><div class="checks" id="tHosp"></div></div>
+      <div class="two">
+        <div class="field"><label for="tRounds">Global rounds</label><input type="number" id="tRounds" min="2" max="40" value="15"></div>
+        <div class="field"><label for="tEpochs">Local epochs</label><input type="number" id="tEpochs" min="1" max="5" value="3"></div>
+      </div>
+      <details class="adv" id="tDpBox"><summary>Privacy &amp; differential privacy settings</summary><div>
+        <label class="chk"><input type="checkbox" id="tDp">DP-SGD (clip 1.0, Poisson sampling)</label>
+        <div class="field"><label for="tSigma">Noise multiplier σ <span class="val" id="tSigmaV"></span></label><input type="range" id="tSigma" min="0.6" max="3" step="0.1" value="2"></div>
+        <div class="field"><label for="tBudget">Budget per hospital ε <span class="val" id="tBudgetV"></span></label><input type="range" id="tBudget" min="1" max="21" step="0.5" value="6"></div>
+      </div></details>
+      <button class="btn p w" type="submit" id="tStart"><span class="ms" aria-hidden="true">play_arrow</span>Start experiment</button>
+    </form>
+    <div class="stack">
+      <div class="g2e">
+        <div class="card"><div class="ch"><h3>Validation loss</h3><span class="mono val" id="tLossV">—</span></div><svg id="tLoss" class="chart" height="140" role="img" aria-label="Validation loss by round"></svg><p class="sub">Cross-entropy on the hospitals' pooled validation splits.</p></div>
+        <div class="card"><div class="ch"><h3>Global ROC-AUC</h3><span class="mono val" id="tAucV">—</span></div><svg id="tAuc" class="chart" height="140" role="img" aria-label="ROC-AUC by round"></svg><p class="sub">Held-out test population from all four hospitals.</p></div>
+      </div>
+      <div class="card flush">
+        <div class="ch"><h2 id="tRoundTitle">Participating clients</h2><span class="mono sub" id="tQuorum"></span></div>
+        <div class="scroll"><table><thead><tr><th>Hospital node</th><th>Round state</th><th class="n">Patients</th><th class="n">Update size</th><th class="n">ε spent</th></tr></thead><tbody id="tClients"></tbody></table></div>
+      </div>
+      <div class="card"><h3>Round log</h3><div class="lst" id="tLog"><p class="sub">Start an experiment to see quorum, budget and aggregation events.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PRIVACY -->
+<section class="view" id="v-privacy" aria-labelledby="h-privacy">
+  <div class="head"><div><h1 id="h-privacy">Privacy Center</h1><p>Differential-privacy accounting per hospital, what each protection really does, and the privacy–utility trade-off — all measured.</p></div>
+    <span class="chip info"><span class="ms" aria-hidden="true">info</span>Simulation mode · secure aggregation is simulated</span></div>
+  <div class="kpis">
+    <div class="card"><div class="krow"><h3>Epsilon (ε) spent</h3><span class="chip info">Ledger demo</span></div><div class="kv mono" id="pEps">—</div><p class="sub" id="pEpsSub"></p></div>
+    <div class="card"><div class="krow"><h3>Delta (δ)</h3><span class="chip info">Configured</span></div><div class="kv mono" id="pDelta">—</div><p class="sub">Chance the ε guarantee fails</p></div>
+    <div class="card"><div class="krow"><h3>Noise multiplier (σ)</h3><span class="chip ok">Active</span></div><div class="kv mono" id="pSigma">—</div><p class="sub">Gaussian noise per DP-SGD step</p></div>
+    <div class="card"><div class="krow"><h3>Clipping norm (L2)</h3><span class="chip ok">Active</span></div><div class="kv mono" id="pClip">—</div><p class="sub">Caps each patient's influence</p></div>
+  </div>
+  <div class="g2" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)">
+    <div class="card"><div><h2>Protection status</h2><p class="sub">What is active, what is only simulated, and what is not built.</p></div><div class="rows" id="pProt"></div></div>
+    <div class="card">
+      <div class="ch"><div><h2>Privacy–utility trade-off</h2><p class="sub">Test ROC-AUC against the largest ε any hospital spent</p></div></div>
+      <div class="legend" id="puLegend"></div>
+      <svg id="puChart" class="chart" height="240" role="img" aria-label="Epsilon against AUC"></svg>
+      <div class="field"><label for="tuner">Largest ε any hospital may spend: <span class="val" id="tunerV"></span></label><input type="range" id="tuner" min="1" max="40" step="0.5" value="8"></div>
+      <div class="sum" id="tunerOut"></div>
+    </div>
+  </div>
+  <div class="card flush">
+    <div class="ch"><div><h2>Privacy expenditure per hospital</h2><p class="sub" id="pLedSub"></p></div><span class="sub" id="pCap"></span></div>
+    <div class="scroll"><table><thead><tr><th>Institution</th><th class="n">ε spent</th><th class="n">Remaining budget</th><th>Accounting status</th></tr></thead><tbody id="pLedger"></tbody></table></div>
+  </div>
+  <div class="g2e">
+    <div class="card"><div><h2>Ledger over time</h2><p class="sub" id="ledgerNote"></p></div><div class="legend" id="ledLegend"></div><svg id="ledgerChart" class="chart" height="240" role="img" aria-label="Cumulative epsilon per hospital"></svg></div>
+    <div class="card"><div><h2>Membership-inference audit</h2><p class="sub">Can an attacker tell who was in the training data? Attack AUC; 0.5 = guessing.</p></div><div class="bars" id="miaBars"></div><p class="sub" id="miaNote"></p></div>
+  </div>
+</section>
+
+<!-- ============================== SECURITY -->
+<section class="view" id="v-security" aria-labelledby="h-security">
+  <div class="head"><div><h1 id="h-security">Security Center</h1><p>Client trust scoring, robust aggregation, membership-inference audits and a safe attack sandbox that runs in your browser.</p></div>
+    <span class="chip ok"><span class="ms" aria-hidden="true">verified_user</span>Trust engine v2 + norm clipping</span></div>
+  <div class="kpis">
+    <div class="card"><h3>Robust aggregation</h3><div class="kv">Trust v2</div><p class="sub" style="color:var(--ok)" id="sAgg"></p></div>
+    <div class="card"><h3>Membership inference</h3><div class="kv mono" id="sMia">—</div><p class="sub" style="color:var(--ok)" id="sMiaSub"></p></div>
+    <div class="card"><h3>False-positive rate</h3><div class="kv mono" id="sFp">—</div><p class="sub" id="sFpSub"></p></div>
+    <div class="card"><h3>Poisoning under FedAvg</h3><div class="kv mono" style="color:var(--warn)" id="sPois">—</div><p class="sub" id="sPoisSub"></p></div>
+  </div>
+  <div class="g2" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
+    <div class="stack">
+      <div class="card flush">
+        <div class="ch"><div><h2>Client trust assessment</h2><p class="sub">Signals per update in the latest sandbox round</p></div><span class="sub" id="sRound">No run yet</span></div>
+        <div class="scroll"><table><thead><tr><th>Hospital node</th><th class="n">Trust score</th><th class="n">Consistency</th><th class="n">Update size</th><th>Defence action</th></tr></thead><tbody id="sTrust"><tr><td colspan="5" class="sub">Run the sandbox to score each hospital's update.</td></tr></tbody></table></div>
+      </div>
+      <div class="card"><div class="ch"><h3>Sandbox network</h3><span class="sub" id="sNetNote"></span></div><svg id="net" viewBox="0 0 720 400" role="img" aria-label="Hospitals and coordinator in the sandbox run"></svg></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div><h2>Poisoning attack laboratory</h2><p class="sub">Isolated sandbox — a fresh simulated network, never the measured results</p></div><span class="chip info">Simulation</span></div>
+      <div class="presets" id="presets" aria-label="Scenarios"></div>
+      <div class="field"><label for="attack">Simulated threat vector</label>
+        <select id="attack"><option value="poison">Model poisoning (1 malicious client)</option><option value="noise">Random-noise updates</option><option value="labelflip">Label-flip poisoning</option><option value="freerider">Free-rider (sends nothing useful)</option><option value="sybil">Sybils (2 fake hospitals)</option><option value="dropout">Unreliable hospital (drops out)</option><option value="none">None (honest network)</option></select></div>
+      <div class="two">
+        <div class="field"><label for="attacker">Compromised hospital</label><select id="attacker"><option value="0">CityCare</option><option value="1">RuralHealth</option><option value="2">HeartFirst</option><option value="3" selected>MediPlus</option></select></div>
+        <div class="field"><label for="defense">Defence</label><select id="defense"><option value="trust">Trust engine v2</option><option value="trust_v1">Trust engine v1</option><option value="fedavg">FedAvg (none)</option><option value="median">Coordinate median</option><option value="trimmed_mean">Trimmed mean</option><option value="clip_fedavg">Norm clipping</option><option value="guard">Validation guard</option><option value="secure_agg">Secure aggregation</option></select></div>
+      </div>
+      <div class="field"><label for="aRounds">Rounds <span class="val" id="aRoundsV"></span></label><input type="range" id="aRounds" min="4" max="30" step="1" value="15"></div>
+      <button class="btn p w" type="button" id="aRun"><span class="ms" aria-hidden="true">science</span>Run isolated simulation</button>
+      <div class="legend" id="aLegend"></div>
+      <svg id="aChart" class="chart" height="150" role="img" aria-label="Sandbox AUC by round"></svg>
+      <div class="result idle" id="aResult"><b>No sandbox run yet</b>Pick a threat and a defence, then run. A clean twin network trains alongside for comparison.</div>
+    </div>
+  </div>
+  <div class="card flush">
+    <div class="ch"><div><h2 id="secTitle">Final AUC for every attack and defence</h2><p class="sub">Measured, mean over seeds. Below 0.6 is a failed defence.</p></div></div>
+    <div class="scroll"><table class="heat" id="heat"></table></div>
+    <p class="sub" style="padding:12px 24px 18px">Secure aggregation hides individual updates, so no per-hospital defence can run under it — under attack it fails like FedAvg. The validation guard rejects whole rounds, so against an attacker active from round 1 the model never learns.</p>
+  </div>
+  <div class="g2e">
+    <div class="card"><div><h2>Honest hospitals wrongly down-weighted</h2><p class="sub">Trust engine v1 vs v2 — lower is better</p></div><div class="bars" id="dwBars"></div></div>
+    <div class="card"><div><h2>Attacker caught</h2><p class="sub">Trust engine v1 vs v2 — higher is better</p></div><div class="bars" id="detBars"></div></div>
+  </div>
+  <div class="card flush">
+    <div class="ch"><div><h2 id="holdTitle">Held-out check</h2><p class="sub">v2 was designed after seeing the results above, so it is re-tested on unseen seeds and attacks. Subtle 2× attacks still mostly get through; clipping keeps their damage small.</p></div></div>
+    <div class="scroll"><table id="holdTable"><thead><tr><th>Attack</th><th>Engine</th><th class="n">Caught</th><th class="n">Honest down-weighted</th><th class="n">AUC</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<!-- ============================== ANALYTICS -->
+<section class="view" id="v-analytics" aria-labelledby="h-analytics">
+  <div class="head"><div><h1 id="h-analytics">Model Analytics</h1><p id="anLead">How the federated model compares, converges, calibrates and communicates.</p></div></div>
+  <div class="g2e">
+    <div class="card"><div><h2>ROC-AUC by training method</h2><p class="sub">Balanced test population; bars start at 0.8. Centralised pools every row — a reference only.</p></div><div class="bars" id="methodBars"></div></div>
+    <div class="card flush"><div class="ch"><div><h2>Each hospital on its own test set</h2><p class="sub">ROC-AUC</p></div></div>
+      <div class="scroll"><table><thead><tr><th>Hospital</th><th class="n">Alone</th><th class="n">Federated</th><th class="n">Fine-tuned</th></tr></thead><tbody id="ownTable"></tbody></table></div></div>
+  </div>
+  <div class="g2e">
+    <div class="card"><div><h2>Convergence</h2><p class="sub">ROC-AUC by round</p></div><div class="legend" id="convLegend"></div><svg id="convChart" class="chart" height="240" role="img" aria-label="Convergence curves"></svg></div>
+    <div class="card"><div><h2>Calibration</h2><p class="sub">Predicted risk against observed rate; dashed = perfect. Built from per-hospital bin sums.</p></div><div class="legend" id="calLegend"></div><svg id="calChart" class="chart" height="240" role="img" aria-label="Reliability diagram"></svg><p class="sub" id="calNote"></p></div>
+  </div>
+  <div class="g2e">
+    <div class="card"><div><h2>Client selection</h2><p class="sub" id="selSub"></p></div><div id="selBox"></div></div>
+    <div class="card flush"><div class="ch"><div><h2>Communication &amp; scale</h2><p class="sub" id="commSub"></p></div></div>
+      <div class="scroll"><table><thead><tr><th>Hospitals</th><th>Secure agg.</th><th class="n">MB sent</th><th class="n">ROC-AUC</th></tr></thead><tbody id="scaleTable"></tbody></table></div></div>
+  </div>
+</section>
+
+<!-- ============================== CONSENSUS -->
+<section class="view" id="v-consensus" aria-labelledby="h-consensus">
+  <div class="head"><div><h1 id="h-consensus">Clinical Consensus</h1><p id="conDisc"></p></div></div>
+  <div class="kpis">
+    <div class="card"><h3>Hospitals improved</h3><div class="kv" id="cImp">—</div><p class="sub">AUC up on their own test set</p></div>
+    <div class="card"><h3>Regressions</h3><div class="kv" id="cReg">—</div><p class="sub">Hospitals made worse</p></div>
+    <div class="card"><h3>Age groups disadvantaged</h3><div class="kv" id="cDis">—</div><p class="sub">Subgroup disparity check</p></div>
+    <div class="card"><h3>Verdict</h3><div class="kv" style="font-size:22px;line-height:30px" id="cVer">—</div><p class="sub">Seed 0 · not stable across seeds</p></div>
+  </div>
+  <div class="g2e">
+    <div class="card flush"><div class="ch"><div><h2>Per hospital: alone vs federated</h2><p class="sub">Seed 0, each hospital's own test set</p></div></div>
+      <div class="scroll"><table><thead><tr><th>Hospital</th><th class="n">AUC alone</th><th class="n">AUC federated</th><th class="n">Δ recall</th><th>Regression</th></tr></thead><tbody id="conTable"></tbody></table></div></div>
+    <div class="card"><div><h2>What drives the risk score</h2><p class="sub">Federated permutation importance: AUC drop when a feature is shuffled</p></div><div class="bars" id="impBars"></div></div>
+  </div>
+</section>
+
+<!-- ============================== GOVERNANCE -->
+<section class="view" id="v-governance" aria-labelledby="h-governance">
+  <div class="head"><div><h1 id="h-governance">Model Governance</h1><p>A model registry with a validation guard, rollback, and a signed Model Passport for every release.</p></div></div>
+  <div class="g2e">
+    <div class="card"><div><h2 id="govTitle">A hospital starts poisoning mid-training</h2><p class="sub" id="govNote"></p></div><div class="legend" id="govLegend"></div><svg id="govChart" class="chart" height="240" role="img" aria-label="AUC with and without the validation guard"></svg></div>
+    <div class="card flush"><div class="ch"><div><h2>Signed Model Passport</h2><p class="sub">HMAC-SHA256 signature over version, weight hash, metrics, data and DP settings</p></div></div>
+      <div class="scroll"><table><thead><tr><th>Verification case</th><th>Signature</th><th>Weights match</th></tr></thead><tbody id="passport"></tbody></table></div>
+      <div style="padding:16px 24px 20px;display:flex;flex-direction:column;gap:10px"><div class="rows" id="ppRows"></div>
+        <details class="adv"><summary>Passport contents</summary><div><pre id="passportJson"></pre></div></details></div></div>
+  </div>
+</section>
+
+<!-- ============================== ABOUT -->
+<section class="view" id="v-about" aria-labelledby="h-about">
+  <div class="head"><div><h1 id="h-about">About &amp; limits</h1><p id="disc">Experimental risk estimates on synthetic data. Decision support only — not a diagnosis.</p></div></div>
+  <div class="g2e">
+    <div class="card"><h2>Honest limitations</h2>
+      <ul class="lim">
+        <li><b>Synthetic data, simulated hospitals.</b> Outputs are risk estimates for decision support, not diagnoses, and need clinical validation.</li>
+        <li><b>Secure aggregation is a simulation</b> (pairwise masks; no key agreement or dropout recovery) and can't be combined with per-hospital defences.</li>
+        <li><b>Privacy budgets that keep accuracy are large</b> by textbook standards, and DP noise hurts calibration more than accuracy.</li>
+        <li><b>The federated gain is small</b> on this data and is reported as measured.</li>
+        <li><b>Trust scores are signals, not verdicts.</b> Subtle attacks still slip through, and engine v2 was designed after seeing the first results.</li>
+        <li><b>The consensus verdict changes between random seeds.</b></li>
+        <li>The live training and sandbox runs use a JavaScript port with smaller hospitals and a different random generator, so their numbers differ a little from the measured results.</li>
+      </ul></div>
+    <div class="stack">
+      <div class="card"><div class="ch"><h2>Run it yourself</h2><button class="btn" id="copy1" data-copy="cmd1" type="button"><span class="ms" aria-hidden="true">content_copy</span>Copy</button></div>
+<pre id="cmd1">pip install -r requirements.txt
+pip install --no-deps -r requirements-dp.txt
+python experiments/run_all.py
+streamlit run dashboard/app.py
+python web/build_data.py; python web/bundle.py</pre>
+        <p class="sub">Source: <a href="https://github.com/Krushna-Pisal/FiestaForgers">github.com/Krushna-Pisal/FiestaForgers</a>, branch medfederate-build.</p></div>
+      <div class="card"><h2>Where the numbers come from</h2><p class="sub">Every figure outside the live simulators is read from results/*.json, produced by experiments/run_all.py. Nothing is typed in by hand.</p><div class="rows" id="aboutRuns"></div></div>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+<div class="tip" id="tip"></div>
+<script type="application/json" id="medfed-data">{"meta":{"seeds":[0,1,2],"disclaimer":"Experimental risk estimates on SYNTHETIC data. Decision support only - not a diagnosis; requires qualified clinician review and clinical validation.","generated":1797685705.8115444,"timings":{"E1":5.5,"E2":23.1,"E3":10.0,"E4":71.7,"E4B":20.3,"E5":8.0,"E6":35.0,"E7":5.0,"E8":20.3,"E9":1.0,"E10":4.0,"E11":5.0},"quick":false},"e1":{"methods":{"local:CityCare":{"auc":[0.8698,0.0033],"f1":[0.7261,0.0134]},"local:RuralHealth":{"auc":[0.8703,0.0122],"f1":[0.742,0.0138]},"local:HeartFirst":{"auc":[0.8753,0.0024],"f1":[0.743,0.0086]},"local:MediPlus":{"auc":[0.8699,0.003],"f1":[0.7224,0.0171]},"fedavg":{"auc":[0.8845,0.003],"f1":[0.7478,0.0027]},"fedprox":{"auc":[0.885,0.0029],"f1":[0.7485,0.0022]},"centralized_reference":{"auc":[0.8823,0.0029],"f1":[0.7459,0.0087]},"centralized_fixed_budget":{"auc":[0.8717,0.0053],"f1":[0.7314,0.0073]},"local_mean":{"auc":[0.8713,0.0033],"f1":[0.7334,0.0052]}},"gain":[0.0132,0.0012],"own":{"CityCare":{"local":0.8663,"fedavg":0.8818,"personalized":0.8814},"RuralHealth":{"local":0.8352,"fedavg":0.8477,"personalized":0.8451},"HeartFirst":{"local":0.8527,"fedavg":0.8588,"personalized":0.8493},"MediPlus":{"local":0.86,"fedavg":0.8646,"personalized":0.8662}},"rounds":20},"e2":{"sweep":[{"sigma":0.5,"rounds":10,"eps_max":85.0412,"eps_min":55.8865,"auc":0.8871,"f1":0.7489},{"sigma":0.5,"rounds":20,"eps_max":155.2807,"eps_min":94.349,"auc":0.8865,"f1":0.7481},{"sigma":0.8,"rounds":10,"eps_max":22.5133,"eps_min":16.1955,"auc":0.8871,"f1":0.7498},{"sigma":0.8,"rounds":20,"eps_max":34.5331,"eps_min":23.5444,"auc":0.8864,"f1":0.7478},{"sigma":1.1,"rounds":10,"eps_max":12.3243,"eps_min":8.4511,"auc":0.8872,"f1":0.7496},{"sigma":1.1,"rounds":20,"eps_max":18.1599,"eps_min":12.3654,"auc":0.8864,"f1":0.7478},{"sigma":1.5,"rounds":10,"eps_max":7.3878,"eps_min":5.0646,"auc":0.8872,"f1":0.7488},{"sigma":1.5,"rounds":20,"eps_max":10.8305,"eps_min":7.4003,"auc":0.8862,"f1":0.7474},{"sigma":2.0,"rounds":10,"eps_max":4.8974,"eps_min":3.3796,"auc":0.8871,"f1":0.7494},{"sigma":2.0,"rounds":20,"eps_max":7.1703,"eps_min":4.9326,"auc":0.886,"f1":0.7456},{"sigma":3.0,"rounds":10,"eps_max":2.9148,"eps_min":2.0309,"auc":0.8867,"f1":0.7497},{"sigma":3.0,"rounds":20,"eps_max":4.2544,"eps_min":2.9579,"auc":0.8853,"f1":0.7435}],"eps_by_hospital":{"0.5|10":{"CityCare":55.887,"RuralHealth":85.041,"HeartFirst":74.887,"MediPlus":60.617},"0.5|20":{"CityCare":94.349,"RuralHealth":155.281,"HeartFirst":134.972,"MediPlus":103.809},"0.8|10":{"CityCare":16.196,"RuralHealth":22.513,"HeartFirst":19.759,"MediPlus":17.745},"0.8|20":{"CityCare":23.544,"RuralHealth":34.533,"HeartFirst":29.503,"MediPlus":25.993},"1.1|10":{"CityCare":8.451,"RuralHealth":12.324,"HeartFirst":10.547,"MediPlus":9.349},"1.1|20":{"CityCare":12.365,"RuralHealth":18.16,"HeartFirst":15.576,"MediPlus":13.739},"1.5|10":{"CityCare":5.065,"RuralHealth":7.388,"HeartFirst":6.334,"MediPlus":5.605},"1.5|20":{"CityCare":7.4,"RuralHealth":10.831,"HeartFirst":9.279,"MediPlus":8.199},"2.0|10":{"CityCare":3.38,"RuralHealth":4.897,"HeartFirst":4.21,"MediPlus":3.733},"2.0|20":{"CityCare":4.933,"RuralHealth":7.17,"HeartFirst":6.155,"MediPlus":5.453},"3.0|10":{"CityCare":2.031,"RuralHealth":2.915,"HeartFirst":2.515,"MediPlus":2.237},"3.0|20":{"CityCare":2.958,"RuralHealth":4.254,"HeartFirst":3.668,"MediPlus":3.26}},"nonprivate":[0.8845,0.003],"nonprivate_rounds":20,"delta":1e-05,"clip":1.0},"e3":{"no_dp":{"auc":[0.5664,0.0316],"sig":2,"n":3,"utility":[0.836,0.0056],"eps":null},"dp_sigma_1.1":{"auc":[0.5177,0.0268],"sig":0,"n":3,"utility":[0.8727,0.0018],"eps":[83.4,0.0]},"dp_sigma_2.0":{"auc":[0.5157,0.0265],"sig":0,"n":3,"utility":[0.8648,0.0058],"eps":[26.66,0.0]},"local_only":{"auc":[0.706,0.0626],"sig":2,"n":3,"utility":[0.8054,0.0188],"eps":null}},"e4":{"defenses":["fedavg","median","trimmed_mean","clip_fedavg","trust","trust_v1","guard","secure_agg"],"attacks":["none","poison","noise","labelflip","freerider","sybil","dropout"],"auc":{"none":{"fedavg":0.8845,"median":0.8848,"trimmed_mean":0.8848,"clip_fedavg":0.8847,"trust":0.8847,"trust_v1":0.8846,"guard":0.8845,"secure_agg":0.8845},"poison":{"fedavg":0.3908,"median":0.8788,"trimmed_mean":0.8788,"clip_fedavg":0.8806,"trust":0.8831,"trust_v1":0.883,"guard":0.4693,"secure_agg":0.3908},"noise":{"fedavg":0.881,"median":0.8838,"trimmed_mean":0.8838,"clip_fedavg":0.8843,"trust":0.8831,"trust_v1":0.8835,"guard":0.881,"secure_agg":0.881},"labelflip":{"fedavg":0.865,"median":0.88,"trimmed_mean":0.88,"clip_fedavg":0.8837,"trust":0.8834,"trust_v1":0.8836,"guard":0.865,"secure_agg":0.865},"freerider":{"fedavg":0.8845,"median":0.885,"trimmed_mean":0.885,"clip_fedavg":0.8846,"trust":0.8834,"trust_v1":0.8837,"guard":0.8845,"secure_agg":0.8845},"sybil":{"fedavg":0.245,"median":0.8826,"trimmed_mean":0.8826,"clip_fedavg":0.881,"trust":0.8849,"trust_v1":0.8797,"guard":0.4693,"secure_agg":0.245},"dropout":{"fedavg":0.8811,"median":0.881,"trimmed_mean":0.881,"clip_fedavg":0.8815,"trust":0.8815,"trust_v1":0.8815,"guard":0.8811,"secure_agg":0.8811}},"trust":{"none":{"trust":{"det":null,"fp":0.0,"dw":0.0083},"trust_v1":{"det":null,"fp":0.0,"dw":0.4542}},"poison":{"trust":{"det":1.0,"fp":0.0,"dw":0.0222},"trust_v1":{"det":0.9,"fp":0.0,"dw":0.5333}},"noise":{"trust":{"det":1.0,"fp":0.0,"dw":0.0111},"trust_v1":{"det":0.9,"fp":0.0,"dw":0.5611}},"labelflip":{"trust":{"det":0.95,"fp":0.0167,"dw":0.0444},"trust_v1":{"det":0.8167,"fp":0.0,"dw":0.4333}},"freerider":{"trust":{"det":1.0,"fp":0.0,"dw":0.0},"trust_v1":{"det":0.95,"fp":0.0,"dw":0.5}},"sybil":{"trust":{"det":1.0,"fp":0.0,"dw":0.0167},"trust_v1":{"det":0.0,"fp":0.0,"dw":0.5708}},"dropout":{"trust":{"det":null,"fp":0.0405,"dw":0.0996},"trust_v1":{"det":null,"fp":0.0,"dw":0.3751}}}},"e4b":{"seeds":[100,101,102],"rows":[{"attack":"none","v":"v1","det":null,"dw":0.325,"auc":0.8858},{"attack":"none","v":"v2","det":null,"dw":0.0375,"auc":0.8862},{"attack":"poison_x5","v":"v1","det":0.9,"dw":0.5056,"auc":0.8833},{"attack":"poison_x5","v":"v2","det":1.0,"dw":0.0,"auc":0.8838},{"attack":"poison_x2 (subtle)","v":"v1","det":0.0333,"dw":0.4778,"auc":0.8794},{"attack":"poison_x2 (subtle)","v":"v2","det":0.1333,"dw":0.0,"auc":0.8816},{"attack":"noise_x2 (subtle)","v":"v1","det":0.0,"dw":0.4333,"auc":0.885},{"attack":"noise_x2 (subtle)","v":"v2","det":0.05,"dw":0.0222,"auc":0.8851},{"attack":"labelflip","v":"v1","det":0.8333,"dw":0.3,"auc":0.884},{"attack":"labelflip","v":"v2","det":0.95,"dw":0.0611,"auc":0.8834},{"attack":"sybil_x3","v":"v1","det":0.0,"dw":0.7625,"auc":0.861},{"attack":"sybil_x3","v":"v2","det":0.95,"dw":0.0,"auc":0.8866},{"attack":"poison_x2 by RuralHealth","v":"v1","det":0.0,"dw":0.5278,"auc":0.885},{"attack":"poison_x2 by RuralHealth","v":"v2","det":0.0833,"dw":0.0,"auc":0.885},{"attack":"dropout","v":"v1","det":null,"dw":0.391,"auc":0.8848},{"attack":"dropout","v":"v2","det":null,"dw":0.1301,"auc":0.8851}]},"e5":{"fedavg":[0.8828,0.8859,0.8861,0.8859,0.8849,0.8856,0.8853,0.8853,0.8855,0.8849,0.8851,0.8852,0.8856,0.8849,0.8852,0.8857,0.8856,0.885,0.885,0.8845],"fedprox":[0.8791,0.8857,0.8863,0.8861,0.8851,0.8857,0.8855,0.8854,0.8857,0.885,0.8853,0.8854,0.8858,0.8852,0.8855,0.8861,0.886,0.8854,0.8855,0.885],"centralized":[0.8827,0.8848,0.8861,0.8851,0.8855,0.8816,0.8817,0.8832,0.8815,0.8809,0.8787,0.8782,0.8779,0.8785,0.8775,0.8755,0.8705,0.8737,0.8697,0.8717],"local":[0.8555,0.8684,0.8736,0.8746,0.8742,0.8715,0.8732,0.8747,0.8742,0.8683,0.87,0.8703,0.8684,0.8698,0.872,0.8705,0.8693,0.8688,0.8685,0.8703],"dp_sigma_1.5":[0.8523,0.8768,0.8822,0.8853,0.8868,0.8875,0.8873,0.8872,0.887,0.8872,0.887,0.8868,0.8869,0.8867,0.8868,0.8866,0.8864,0.8863,0.8864,0.8862],"fedavg_under_poison":[0.2833,0.2252,0.2017,0.191,0.2199,0.2792,0.3183,0.3345,0.3469,0.3482,0.3487,0.3651,0.3684,0.3712,0.3709,0.3714,0.383,0.3859,0.3889,0.3908],"trust_under_poison":[0.8776,0.8851,0.8852,0.8852,0.8842,0.8851,0.8849,0.8849,0.8845,0.8839,0.8842,0.8844,0.8852,0.885,0.8848,0.8848,0.8841,0.884,0.8844,0.8831]},"e6":{"mb32":0.287,"mb8":0.18,"save":0.374,"auc_change":0.0,"scale":[{"k":2,"secure":false,"mb":0.072,"auc":0.8826},{"k":2,"secure":true,"mb":0.072,"auc":0.8826},{"k":4,"secure":false,"mb":0.144,"auc":0.8849},{"k":4,"secure":true,"mb":0.148,"auc":0.8849},{"k":8,"secure":false,"mb":0.287,"auc":0.887},{"k":8,"secure":true,"mb":0.305,"auc":0.887},{"k":16,"secure":false,"mb":0.575,"auc":0.8881},{"k":16,"secure":true,"mb":0.652,"auc":0.8881}]},"e7":{"verdicts":["suitable_for_further_evaluation","not_recommended","not_recommended"],"threshold":0.25,"rows":[{"h":"CityCare","local":0.8512,"fed":0.8785,"drecall":0.0541,"reg":false},{"h":"RuralHealth","local":0.879,"fed":0.887,"drecall":0.0345,"reg":false},{"h":"HeartFirst","local":0.8517,"fed":0.8646,"drecall":0.2177,"reg":false},{"h":"MediPlus","local":0.8482,"fed":0.8607,"drecall":0.1048,"reg":false}],"answers":{"improves_across_most_hospitals":true,"any_hospital_regresses":false,"any_population_disadvantaged":false,"suitable_for_further_evaluation":true},"improved":4,"n":4,"importance":[["age",0.0551],["exercise_angina",0.0533],["st_depression",0.0377],["chest_pain",0.0317],["max_hr",0.0291],["sex",0.0238],["smoker",0.0168],["family_hist",0.0136],["high_glucose",0.0114],["sys_bp",0.0112],["chol",0.0105],["bmi",0.0059]],"drift":{"CityCare":{"age":[0.25,"moderate"],"sys_bp":[0.175,"moderate"],"chol":[0.115,"moderate"]},"RuralHealth":{"age":[2.209,"significant"],"sys_bp":[0.49,"significant"],"chol":[0.095,"stable"]},"HeartFirst":{"age":[0.527,"significant"],"sys_bp":[0.116,"moderate"],"chol":[0.375,"significant"]},"MediPlus":{"age":[0.05,"stable"],"sys_bp":[0.006,"stable"],"chol":[0.087,"stable"]}},"disclaimer":"Experimental risk estimates on SYNTHETIC data. Decision support only - not a diagnosis; requires qualified clinician review and clinical validation."},"e8":{"sigma":1.5,"limit":10.0,"warn":0.8,"names":["CityCare","RuralHealth","HeartFirst","MediPlus"],"eps":{"CityCare":[1.679,2.27,2.746,3.16,3.533,3.877,4.198,4.5,4.789,5.065,5.33,5.586,5.833,6.074,6.308,6.536,6.759,6.976,7.191,7.4,7.606,7.809,8.007,8.203],"RuralHealth":[2.483,3.332,4.016,4.613,5.153,5.65,6.116,6.556,6.982,7.388,7.778,8.154,8.52,8.872,9.217,9.555,9.881,9.881,9.881,9.881,9.881,9.881,9.881,9.881],"HeartFirst":[2.122,2.854,3.444,3.958,4.421,4.849,5.25,5.628,5.989,6.334,6.666,6.989,7.301,7.605,7.901,8.188,8.469,8.745,9.013,9.279,9.537,9.795,9.795,9.795],"MediPlus":[1.868,2.519,3.044,3.5,3.912,4.291,4.646,4.981,5.3,5.605,5.899,6.183,6.457,6.724,6.984,7.238,7.486,7.729,7.966,8.199,8.428,8.652,8.874,9.091]},"first_block":{"RuralHealth":18,"HeartFirst":23},"rounds":24,"final":{"CityCare":{"eps":8.203,"remaining":1.797,"state":"warning"},"RuralHealth":{"eps":9.881,"remaining":0.119,"state":"warning"},"HeartFirst":{"eps":9.795,"remaining":0.205,"state":"warning"},"MediPlus":{"eps":9.091,"remaining":0.909,"state":"warning"}},"reload_round":13,"persisted":true},"e9":{"start":10,"noguard":[0.8814,0.8863,0.8886,0.888,0.8861,0.8862,0.8861,0.8862,0.8867,0.8789,0.8426,0.7884,0.7119,0.6218,0.4939,0.4377,0.4032,0.3855,0.3825,0.3812],"guard":[0.8814,0.8863,0.8886,0.888,0.8861,0.8862,0.8861,0.8862,0.8867,0.8867,0.8867,0.8867,0.8867,0.8867,0.8867,0.8867,0.8867,0.8867,0.8867,0.8867],"flagged":11,"rolled_to":"v9","after_rollback":0.8867,"rejected":11,"verify":{"genuine":{"signature_valid":true,"artifact_matches":true},"tampered_metrics":{"signature_valid":false,"artifact_matches":true},"modified_weights":{"signature_valid":true,"artifact_matches":false}},"passport":{"model_version":"v9","artifact_sha256":"e781103f9d37bfb0cdd06ae74d26a4a0904534d639cc2029beb84002dfcd3650","metrics":{"round":9,"val_loss":0.4161883714112553},"experiment":{"aggregator":"fedavg+validation_guard","rounds":20,"hospitals":["CityCare","RuralHealth","HeartFirst","MediPlus"],"dp":null,"data":"synthetic","federated_holdout":{"acc":0.762962962962963,"f1":0.7333333333333334,"recall":0.9025641025641026,"specificity":0.6840579710144927,"auc_binned":0.8864882943143813},"threshold":0.24,"medfed_version":"0.1.0"},"approval_status":"pending_human_review","intended_use":"Research prototype on synthetic data; decision support only.","signature_hmac_sha256":"d4214d0026027c2b6800cecb119511bb461352b7d1b272cc371cb18f71aa138d"}},"e10":{"local_only":{"ece":[0.0495,0.0073],"x":[0.034,0.146,0.249,0.346,0.447,0.552,0.648,0.752,0.849,0.953],"y":[0.054,0.185,0.337,0.286,0.446,0.506,0.543,0.641,0.793,0.918]},"fedavg":{"ece":[0.0344,0.0125],"x":[0.037,0.144,0.249,0.347,0.451,0.548,0.651,0.753,0.852,0.946],"y":[0.033,0.183,0.316,0.326,0.395,0.474,0.668,0.687,0.831,0.939]},"dp_sigma_1.5":{"ece":[0.1084,0.0064],"x":[0.016,0.145,0.252,0.344,0.454,0.552,0.651,0.751,0.853,0.975],"y":[0.11,0.334,0.338,0.361,0.428,0.475,0.634,0.608,0.664,0.857]},"personalized":{"ece":[0.0347,0.0085],"x":[0.036,0.144,0.25,0.346,0.451,0.546,0.651,0.749,0.853,0.946],"y":[0.038,0.197,0.271,0.324,0.424,0.548,0.634,0.632,0.839,0.932]}},"e11":{"cfg":{"hospitals":16,"k":4,"rounds":30,"seeds":[0,1,2]},"random":{"auc":[0.8869,0.0041],"worst":[0.8198,0.0187],"js":[0.00538,0.0006],"pick":[3,13]},"representation":{"auc":[0.8859,0.0039],"worst":[0.8201,0.016],"js":[0.00137,0.00086],"pick":[7,8]}},"dist":{"nodes":4,"rounds":10,"auc":0.8844,"mb":0.77,"agg":"trust"},"flower":{"fedavg":{"auc":0.8877,"eps_opacus":null,"eps_medfed":null},"trust":{"auc":0.8879,"eps_opacus":null,"eps_medfed":null},"fedavg_dp_opacus_sigma_1.5":{"auc":0.8885,"eps_opacus":7.312,"eps_medfed":7.872}}}</script>
+<script>
+/* MedFederate in-browser simulator: a JavaScript port of the medfed Python
+ * library (data, model, DP-SGD + RDP accountant, aggregators, trust engine
+ * v1/v2, attacks, validation guard, secure-aggregation masking).
+ * Same model and algorithms; a different random-number generator, so numbers
+ * differ slightly from the Python results. Works in the browser (window.MedSim)
+ * and in Node (module.exports) for tests. All data is SYNTHETIC. */
+(function (root) {
+  "use strict";
+
+  // ------------------------------------------------------------------ RNG
+  function RNG(seed) {
+    let a = (seed >>> 0) || 1, spare = null;
+    const u = () => {                       // mulberry32
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const normal = (m = 0, s = 1) => {
+      if (spare !== null) { const z = spare; spare = null; return m + s * z; }
+      let x, y, r;
+      do { x = 2 * u() - 1; y = 2 * u() - 1; r = x * x + y * y; } while (r >= 1 || r === 0);
+      const f = Math.sqrt(-2 * Math.log(r) / r);
+      spare = y * f;
+      return m + s * x * f;
+    };
+    return { u, normal, int: n => Math.floor(u() * n) };
+  }
+  const seedOf = (...xs) => xs.reduce((h, x) => (Math.imul(h ^ (x >>> 0), 2654435761) >>> 0) + 1, 2166136261);
+
+  // ----------------------------------------------------------------- data
+  const FEATURES = ["age", "sex", "sys_bp", "chol", "max_hr", "st_depression", "chest_pain",
+    "high_glucose", "exercise_angina", "bmi", "smoker", "family_hist"];
+  const D = FEATURES.length, H = 32, P = D * H + H + H + 1;
+  const REF_MEAN = [54, 0.55, 130, 215, 150, 1.0, 1.0, 0.2, 0.3, 27, 0.3, 0.25];
+  const REF_STD = [12, 0.5, 18, 45, 22, 1.0, 1.0, 0.4, 0.46, 4.5, 0.46, 0.43];
+  const BASE_COEF = [0.9, 0.5, 0.5, 0.4, -0.7, 0.8, 0.6, 0.4, 0.8, 0.3, 0.4, 0.4];
+  const PROFILES = [
+    { name: "CityCare", age: 48, sd: 14, risk: 0.35, icpt: -0.55, n: 1800 },
+    { name: "RuralHealth", age: 63, sd: 9, risk: 0.60, icpt: -0.25, n: 900 },
+    { name: "HeartFirst", age: 56, sd: 11, risk: 1.10, icpt: -0.20, n: 1200 },
+    { name: "MediPlus", age: 54, sd: 13, risk: 0.55, icpt: -0.45, n: 1500 },
+  ];
+  const clip = (x, a, b) => Math.min(b, Math.max(a, x));
+
+  function sampleRows(rng, p, n, coef) {
+    const X = new Float64Array(n * D), y = new Float64Array(n), age = new Float64Array(n), r = p.risk;
+    for (let i = 0; i < n; i++) {
+      const a = clip(rng.normal(p.age, p.sd), 25, 90);
+      const raw = [a, rng.u() < 0.55 ? 1 : 0, 110 + 0.4 * (a - 50) + r * 8 + rng.normal(0, 14),
+        190 + 0.5 * (a - 50) + r * 25 + rng.normal(0, 35), 205 - 0.8 * a - r * 5 + rng.normal(0, 14),
+        Math.max(0, rng.normal(0.7 + 0.5 * r, 0.9)), clip(Math.round(rng.normal(0.8 + 0.6 * r, 1)), 0, 3),
+        rng.u() < 0.10 + 0.15 * r ? 1 : 0, rng.u() < 0.18 + 0.15 * r ? 1 : 0, rng.normal(25.5 + 1.5 * r, 4),
+        rng.u() < 0.18 + 0.15 * r ? 1 : 0, rng.u() < 0.25 ? 1 : 0];
+      let z = p.icpt;
+      for (let j = 0; j < D; j++) { X[i * D + j] = (raw[j] - REF_MEAN[j]) / REF_STD[j]; z += X[i * D + j] * coef[j]; }
+      y[i] = rng.u() < 1 / (1 + Math.exp(-z)) ? 1 : 0;
+      age[i] = a;
+    }
+    return { X, y, age };
+  }
+
+  function subset(s, idx) {
+    const X = new Float64Array(idx.length * D), y = new Float64Array(idx.length), age = new Float64Array(idx.length);
+    idx.forEach((k, i) => { X.set(s.X.subarray(k * D, k * D + D), i * D); y[i] = s.y[k]; age[i] = s.age[k]; });
+    return { X, y, age, n: idx.length };
+  }
+
+  function makeNetwork(k = 4, seed = 0, nScale = 0.6) {
+    const out = [];
+    for (let i = 0; i < k; i++) {
+      const base = PROFILES[i % 4], cyc = Math.floor(i / 4), rng = RNG(seedOf(seed, i, 11));
+      const p = { ...base, name: cyc ? `${base.name}-${cyc + 1}` : base.name, age: base.age + rng.normal(0, 1.5 * cyc),
+        n: Math.max(120, Math.round(base.n * nScale)) };
+      const coef = BASE_COEF.map(c => c * (1 + rng.normal(0, 0.12)));
+      const all = sampleRows(rng, p, p.n, coef);
+      const idx = [...Array(p.n).keys()];
+      for (let j = idx.length - 1; j > 0; j--) { const t = rng.int(j + 1); [idx[j], idx[t]] = [idx[t], idx[j]]; }
+      const a = Math.floor(0.6 * p.n), b = Math.floor(0.8 * p.n);
+      const tr = subset(all, idx.slice(0, a));
+      out.push({ hid: i, name: p.name, profile: p, train: tr, val: subset(all, idx.slice(a, b)),
+        test: subset(all, idx.slice(b)), n: tr.n, prevalence: tr.y.reduce((s, v) => s + v, 0) / tr.n });
+    }
+    return out;
+  }
+
+  function makeCommonTest(seed = 0, n = 2000) {
+    const parts = PROFILES.map((p, i) => {
+      const rng = RNG(seedOf(seed, i, 11));
+      const coef = BASE_COEF.map(c => c * (1 + rng.normal(0, 0.12)));
+      return sampleRows(RNG(seedOf(seed, i, 99)), p, n / 4, coef);
+    });
+    const m = parts.reduce((s, p) => s + p.y.length, 0), X = new Float64Array(m * D), y = new Float64Array(m);
+    let o = 0;
+    parts.forEach(p => { X.set(p.X, o * D); y.set(p.y, o); o += p.y.length; });
+    return { X, y, n: m };
+  }
+
+  // ---------------------------------------------------------------- model
+  // theta layout = medfed.model.MLP: W1 (D x H, row-major), b1 (H), W2 (H), b2
+  const oB1 = D * H, oW2 = D * H + H, oB2 = P - 1;
+  function initTheta(seed) {
+    const r = RNG(seedOf(seed, 7)), th = new Float64Array(P);
+    for (let i = 0; i < D * H; i++) th[i] = r.normal(0, 1 / Math.sqrt(D));
+    for (let k = 0; k < H; k++) th[oW2 + k] = r.normal(0, 1 / Math.sqrt(H));
+    return th;
+  }
+  const act = new Float64Array(H);
+  function logit(th, X, i) {
+    let z = th[oB2];
+    for (let k = 0; k < H; k++) {
+      let s = th[oB1 + k];
+      for (let j = 0; j < D; j++) s += X[i * D + j] * th[j * H + k];
+      act[k] = Math.tanh(s);
+      z += act[k] * th[oW2 + k];
+    }
+    return z;
+  }
+  const sigm = z => 1 / (1 + Math.exp(-clip(z, -30, 30)));
+  function predict(th, data) {
+    const p = new Float64Array(data.y.length);
+    for (let i = 0; i < p.length; i++) p[i] = sigm(logit(th, data.X, i));
+    return p;
+  }
+  function meanLoss(th, data) {
+    let s = 0;
+    for (let i = 0; i < data.y.length; i++) {
+      const p = clip(sigm(logit(th, data.X, i)), 1e-7, 1 - 1e-7);
+      s -= data.y[i] ? Math.log(p) : Math.log(1 - p);
+    }
+    return s / data.y.length;
+  }
+  // gradient of BCE for ONE example into g (overwrites)
+  function exampleGrad(th, X, i, y, g) {
+    const dl = sigm(logit(th, X, i)) - y;
+    for (let k = 0; k < H; k++) {
+      const da = dl * th[oW2 + k] * (1 - act[k] * act[k]);
+      for (let j = 0; j < D; j++) g[j * H + k] = X[i * D + j] * da;
+      g[oB1 + k] = da;
+      g[oW2 + k] = dl * act[k];
+    }
+    g[oB2] = dl;
+  }
+
+  // ------------------------------------------------------------- training
+  function localTrain(th0, hosp, cfg, dp, rng, labelFlip) {
+    const { X } = hosp.train, n = hosp.n, y = labelFlip ? hosp.train.y.map(v => 1 - v) : hosp.train.y;
+    const q = Math.min(1, cfg.batch / n), steps = cfg.epochs * Math.max(1, Math.round(1 / q));
+    const th = Float64Array.from(th0), g = new Float64Array(P), sum = new Float64Array(P);
+    const idx = [...Array(n).keys()];
+    for (let s = 0; s < steps; s++) {
+      sum.fill(0);
+      let denom;
+      if (dp) {
+        for (let i = 0; i < n; i++) {
+          if (rng.u() >= q) continue;                       // Poisson sampling
+          exampleGrad(th, X, i, y[i], g);
+          let nrm = 0;
+          for (let t = 0; t < P; t++) nrm += g[t] * g[t];
+          const f = Math.min(1, dp.clip / Math.max(Math.sqrt(nrm), 1e-12)); // per-example clipping
+          for (let t = 0; t < P; t++) sum[t] += f * g[t];
+        }
+        for (let t = 0; t < P; t++) sum[t] += rng.normal(0, dp.sigma * dp.clip);
+        denom = q * n;
+      } else {
+        const b = Math.min(cfg.batch, n);
+        for (let j = 0; j < b; j++) {                       // batch without replacement
+          const t = j + rng.int(n - j); [idx[j], idx[t]] = [idx[t], idx[j]];
+          exampleGrad(th, X, idx[j], y[idx[j]], g);
+          for (let k = 0; k < P; k++) sum[k] += g[k];
+        }
+        denom = b;
+      }
+      for (let k = 0; k < P; k++) th[k] -= cfg.lr * (sum[k] / denom + (cfg.mu ? cfg.mu * (th[k] - th0[k]) : 0));
+    }
+    return { th, steps, q };
+  }
+
+  // ---------------------------------------------------------- aggregation
+  const norm = v => Math.sqrt(v.reduce((s, x) => s + x * x, 0));
+  const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  function aggregate(name, U, w) {
+    const k = U.length, out = new Float64Array(P);
+    if (name === "median" || name === "trimmed_mean") {
+      const t = name === "median" ? -1 : (k >= 3 ? Math.max(1, Math.ceil(0.2 * k)) : 0), col = new Float64Array(k);
+      for (let j = 0; j < P; j++) {
+        for (let i = 0; i < k; i++) col[i] = U[i][j];
+        if (t < 0) { out[j] = median(col); continue; }
+        col.sort(); let s = 0;
+        for (let i = t; i < k - t; i++) s += col[i];
+        out[j] = s / (k - 2 * t);
+      }
+      return out;
+    }
+    let V = U;
+    if (name === "clip_fedavg" || name === "trust") {
+      const ns = U.map(norm), cap = median(ns);
+      V = U.map((u, i) => u.map(x => x * Math.min(1, cap / Math.max(ns[i], 1e-12))));
+    }
+    const ws = w.reduce((a, b) => a + b, 0);
+    if (ws <= 0) return out;
+    V.forEach((u, i) => { for (let j = 0; j < P; j++) out[j] += (w[i] / ws) * u[j]; });
+    return out;
+  }
+
+  // ---------------------------------------------------------- trust engine
+  const ACTIONS = ["accept", "downweight", "flag", "quarantine"];
+  class TrustEngine {
+    constructor(version = "v2") {
+      this.version = version; this.w = [0.2, 0.35, 0.3, 0.15]; this.ema = 0.5; this.thr = [0.65, 0.5, 0.35];
+      this.aw = [1, 0.5, 0.1, 0]; this.normWidth = version === "v1" ? 0.9 : 0.6;
+      this.score = {}; this.part = {}; this.history = [];
+    }
+    signals(U) {
+      const k = U.length, ns = U.map(norm), fin = U.map(u => u.every(Number.isFinite));
+      const med = Math.max(median(ns.filter((_, i) => fin[i])) || 1, 1e-9);
+      let C = ns.map((n, i) => (fin[i] && n <= 10 * med) ? 1 : 0);
+      const cos = U.map((u, i) => {
+        const others = U.filter((_, j) => j !== i), ref = new Float64Array(P);
+        if (others.length >= 2) for (let j = 0; j < P; j++) ref[j] = median(others.map(o => o[j]));
+        else for (let j = 0; j < P; j++) ref[j] = others.reduce((s, o) => s + o[j], 0) / others.length;
+        const d = ns[i] * norm(ref);
+        if (!(d > 1e-12)) return fin[i] ? 0 : -1;
+        let dot = 0; for (let j = 0; j < P; j++) dot += u[j] * ref[j];
+        return Number.isFinite(dot) ? dot / d : -1;
+      });
+      let V;
+      if (this.version === "v1" || k < 3) V = cos.map(c => clip(c, 0, 1));
+      else {
+        const m = median(cos), spread = Math.max(1.4826 * median(cos.map(c => Math.abs(c - m))), 0.15);
+        V = cos.map(c => clip(1 + Math.min((c - m) / spread, 0) / 3, 0, 1));
+        // duplicate check: near-identical updates from distinct clients (sybils)
+        C = C.map((c, i) => U.some((v, j) => j !== i && ns[i] > 1e-12 && ns[j] > 1e-12 &&
+          U[i].reduce((s, x, t) => s + x * v[t], 0) / (ns[i] * ns[j]) > 0.99) ? 0 : c);
+      }
+      const Pn = ns.map(n => Math.exp(-(Math.log(Math.max(n, 1e-12) / med) ** 2) / (2 * this.normWidth ** 2)));
+      return { C, V, P: Pn, cos };
+    }
+    combine(s) {
+      if (this.version === "v1") return s.reduce((a, x, i) => a + this.w[i] * x, 0);
+      return Math.exp(s.reduce((a, x, i) => a + this.w[i] * Math.log(Math.max(x, 0.02)), 0));
+    }
+    step(rnd, ids, U, allIds) {
+      const { C, V, P: Pn } = this.signals(U), out = {};
+      allIds.forEach(h => { this.part[h] = 0.7 * (this.part[h] ?? 1) + 0.3 * (ids.includes(h) ? 1 : 0); });
+      ids.forEach((h, j) => {
+        const R = this.part[h], raw = this.combine([C[j], V[j], Pn[j], R]);
+        const s = this.ema * (this.score[h] ?? 0.8) + (1 - this.ema) * raw;
+        this.score[h] = s;
+        const a = s >= this.thr[0] ? 0 : s >= this.thr[1] ? 1 : s >= this.thr[2] ? 2 : 3;
+        out[h] = { score: s, raw, C: C[j], V: V[j], P: Pn[j], R, action: ACTIONS[a], weight: this.aw[a] };
+      });
+      this.history.push(out);
+      return out;
+    }
+  }
+
+  // ------------------------------------------------- RDP privacy accountant
+  // Poisson-subsampled Gaussian, integer orders (Mironov et al. 2019). Integer
+  // orders only, so epsilon is a valid upper bound, slightly above dp-accounting's.
+  const ORDERS = [...Array(255).keys()].map(i => i + 2);
+  const lse = (a, b) => (a === -Infinity ? b : b === -Infinity ? a : Math.max(a, b) + Math.log1p(Math.exp(-Math.abs(a - b))));
+  const lgam = x => {                                     // Lanczos log-gamma
+    const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+    let y = x, t = x + 5.5; t -= (x + 0.5) * Math.log(t);
+    let s = 1.000000000190015; for (const v of c) s += v / ++y;
+    return -t + Math.log(2.5066282746310005 * s / x);
+  };
+  const logBinom = (n, k) => lgam(n + 1) - lgam(k + 1) - lgam(n - k + 1);
+  function rdpStep(q, sigma, a) {
+    if (q >= 1) return a / (2 * sigma * sigma);
+    let la = -Infinity;
+    for (let i = 0; i <= a; i++)
+      la = lse(la, logBinom(a, i) + i * Math.log(q) + (a - i) * Math.log1p(-q) + (i * i - i) / (2 * sigma * sigma));
+    return la / (a - 1);
+  }
+  function epsilon(entries, delta = 1e-5) {         // entries: [[q, sigma, steps], ...]
+    if (!entries.length) return 0;
+    let best = Infinity;
+    for (const a of ORDERS) {
+      const r = entries.reduce((s, [q, sg, n]) => s + n * rdpStep(q, sg, a), 0);
+      const e = r + Math.log1p(-1 / a) - (Math.log(delta) + Math.log(a)) / (a - 1);
+      if (e < best) best = e;
+    }
+    return Math.max(0, best);
+  }
+  class Ledger {
+    constructor(limit = null, delta = 1e-5) { this.limit = limit; this.delta = delta; this.entries = {}; this.cache = {}; }
+    eps(h) { return this.cache[h] ?? (this.cache[h] = epsilon(this.entries[h] || [], this.delta)); }
+    projected(h, q, s, n) { return epsilon([...(this.entries[h] || []), [q, s, n]], this.delta); }
+    wouldExceed(h, q, s, n) { return this.limit != null && this.projected(h, q, s, n) > this.limit; }
+    record(h, q, s, n) {
+      const l = (this.entries[h] ||= []), last = l[l.length - 1];
+      if (last && last[0] === q && last[1] === s) last[2] += n; else l.push([q, s, n]);
+      delete this.cache[h];
+    }
+  }
+
+  // --------------------------------------------------- secure aggregation
+  // Pairwise masks mod 2^32 on fixed-point values (SIMULATION, as in medfed).
+  function maskedViews(U, w, seed) {
+    const k = U.length, ws = w.reduce((a, b) => a + b, 0), M = 4294967296, S = 65536;
+    const views = U.map((u, i) => Array.from(u, x => ((Math.round(x * (w[i] / ws) * S) % M) + M) % M));
+    for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++) {
+      const r = RNG(seedOf(seed, i, j));
+      for (let t = 0; t < P; t++) {
+        const m = Math.floor(r.u() * M);
+        views[i][t] = (views[i][t] + m) % M;
+        views[j][t] = (views[j][t] + M - m) % M;
+      }
+    }
+    const agg = new Float64Array(P);
+    for (let t = 0; t < P; t++) {
+      let s = 0; for (let i = 0; i < k; i++) s = (s + views[i][t]) % M;
+      agg[t] = (s >= M / 2 ? s - M : s) / S;
+    }
+    return { agg, views };
+  }
+
+  // ----------------------------------------------------------- metrics
+  function auc(p, y) {
+    const o = [...p.keys()].sort((a, b) => p[a] - p[b]);
+    let rank = 0, pos = 0, sumR = 0;
+    for (let i = 0; i < o.length;) {
+      let j = i; while (j < o.length && p[o[j]] === p[o[i]]) j++;
+      const r = (i + j + 1) / 2;
+      for (let t = i; t < j; t++) if (y[o[t]]) { sumR += r; pos++; }
+      i = j; rank = j;
+    }
+    const neg = o.length - pos;
+    return pos && neg ? (sumR - pos * (pos + 1) / 2) / (pos * neg) : NaN;
+  }
+  function metrics(p, y, thr = 0.5) {
+    let tp = 0, fp = 0, tn = 0, fn = 0;
+    for (let i = 0; i < y.length; i++) { const h = p[i] >= thr; if (h && y[i]) tp++; else if (h) fp++; else if (y[i]) fn++; else tn++; }
+    const prec = tp + fp ? tp / (tp + fp) : 0, rec = tp + fn ? tp / (tp + fn) : 0;
+    return { auc: auc(p, y), f1: prec + rec ? 2 * prec * rec / (prec + rec) : 0, recall: rec,
+      specificity: tn + fp ? tn / (tn + fp) : 0, acc: (tp + tn) / y.length };
+  }
+
+  // ----------------------------------------------------------- federation
+  const ATTACKS = ["none", "poison", "noise", "labelflip", "freerider", "sybil", "dropout"];
+  const DEFENSES = ["fedavg", "median", "trimmed_mean", "clip_fedavg", "trust", "trust_v1", "guard", "secure_agg"];
+
+  class Federation {
+    /* opts: {seed, attack, attacker, scale, nSybil, defense, dp:{sigma,clip}|null, epsLimit, epochs, lr, batch} */
+    constructor(opts = {}) {
+      this.o = { seed: 0, attack: "none", attacker: 3, scale: 5, nSybil: 2, defense: "fedavg", dp: null,
+        epsLimit: null, epochs: 3, lr: 0.2, batch: 64, nScale: 0.6, mu: 0, include: null, ...opts };
+      this.hospitals = makeNetwork(4, this.o.seed, this.o.nScale);
+      this.test = makeCommonTest(this.o.seed);
+      this.theta = initTheta(this.o.seed);
+      this.ledger = new Ledger(this.o.epsLimit);
+      const d = this.o.defense;
+      this.trust = d.startsWith("trust") ? new TrustEngine(d === "trust_v1" ? "v1" : "v2") : null;
+      this.round = 0; this.history = []; this.events = []; this.bytes = 0;
+      this.lastLoss = this.valLoss(this.theta);
+      this.history.push({ round: 0, auc: metrics(predict(this.theta, this.test), this.test.y).auc, val_loss: this.lastLoss });
+    }
+    valLoss(th) {
+      let s = 0, n = 0;
+      for (const h of this.hospitals) { s += meanLoss(th, h.val) * h.val.y.length; n += h.val.y.length; }
+      return s / n;
+    }
+    step() {
+      const o = this.o, r = ++this.round, rng = RNG(seedOf(o.seed, r, 5));
+      const cfg = { epochs: o.epochs, lr: o.lr, batch: o.batch, mu: o.mu || 0 }, ev = [];
+      const active = [];
+      for (const h of this.hospitals) {
+        if (o.include && !o.include.includes(h.hid)) continue;
+        if (o.attack === "dropout" && h.hid === o.attacker && rng.u() < 0.5) { ev.push({ hid: h.hid, event: "dropped out" }); continue; }
+        if (o.dp) {
+          const q = Math.min(1, o.batch / h.n), steps = o.epochs * Math.max(1, Math.round(1 / q));
+          if (this.ledger.wouldExceed(h.hid, q, o.dp.sigma, steps)) { ev.push({ hid: h.hid, event: "budget exhausted" }); continue; }
+        }
+        active.push(h);
+      }
+      const rec = { round: r, events: ev, participants: [], evil: [], actions: {}, signals: {}, accepted: true };
+      if (active.length < 2) {
+        ev.push({ event: "quorum lost" }); rec.skipped = true;
+        rec.auc = this.history[this.history.length - 1].auc; rec.val_loss = this.lastLoss;
+        rec.eps = Object.fromEntries(this.hospitals.map(h => [h.hid, this.ledger.eps(h.hid)]));
+        this.events.push(...ev.map(e => ({ round: r, ...e }))); this.history.push(rec); return rec;
+      }
+      const ids = [], U = [], wn = [], evil = [];
+      for (const h of active) {
+        const bad = o.attack !== "none" && o.attack !== "dropout" && o.attack !== "sybil" && h.hid === o.attacker;
+        const res = localTrain(this.theta, h, cfg, o.dp, rng, bad && o.attack === "labelflip");
+        let u = res.th.map((x, i) => x - this.theta[i]);
+        if (bad && o.attack === "poison") u = u.map(x => -o.scale * x);
+        if (bad && o.attack === "noise") { const s = o.scale * norm(u) / Math.sqrt(P); u = u.map(() => rng.normal(0, s)); }
+        if (bad && o.attack === "freerider") u = u.map(() => rng.normal(0, 1e-4));
+        if (o.dp && !(bad && o.attack === "freerider")) this.ledger.record(h.hid, res.q, o.dp.sigma, res.steps);
+        ids.push(h.hid); U.push(u); wn.push(h.n); evil.push(bad);
+      }
+      if (o.attack === "sybil") {
+        const hon = U.filter((_, i) => !evil[i]), dir = new Float64Array(P);
+        hon.forEach(u => u.forEach((x, j) => { dir[j] += -3 * x / hon.length; }));
+        for (let s = 0; s < o.nSybil; s++) { ids.push(1000 + s); U.push(Float64Array.from(dir)); wn.push(Math.round(wn.reduce((a, b) => a + b) / wn.length)); evil.push(true); }
+      }
+      this.bytes += U.length * P * 8;
+      let agg, d = o.defense, w = wn.slice();
+      if (d === "secure_agg") {
+        const sa = maskedViews(U, wn, seedOf(o.seed, r, 131)); agg = sa.agg;
+        rec.serverView = sa.views[0].slice(0, 6); rec.plainUpdate = Array.from(U[0].slice(0, 6));
+        this.bytes += U.length * (U.length - 1) * 32;
+      } else {
+        if (this.trust) {
+          const tr = this.trust.step(r, ids, U, [0, 1, 2, 3, ...ids.filter(i => i >= 1000)]);
+          w = ids.map((i, j) => tr[i].weight * wn[j]);
+          if (w.reduce((a, b) => a + b) <= 0) w = wn.slice();
+          ids.forEach(i => { rec.actions[i] = tr[i].action; rec.signals[i] = tr[i]; });
+        }
+        agg = aggregate(d === "guard" ? "fedavg" : d === "trust_v1" ? "trust" : d, U, w);
+      }
+      const cand = this.theta.map((x, i) => x + agg[i]);
+      if (d === "guard") {
+        const cl = this.valLoss(cand);
+        if (!Number.isFinite(cl) || cl > this.lastLoss * 1.1) { rec.accepted = false; ev.push({ event: "guard rejected round" }); }
+      }
+      if (rec.accepted) { this.theta = cand; this.lastLoss = this.valLoss(cand); }
+      rec.participants = ids; rec.evil = ids.filter((_, i) => evil[i]); rec.val_loss = this.lastLoss;
+      rec.norms = Object.fromEntries(ids.map((id, i) => [id, norm(U[i])]));
+      rec.auc = metrics(predict(this.theta, this.test), this.test.y).auc;
+      rec.eps = Object.fromEntries(this.hospitals.map(h => [h.hid, this.ledger.eps(h.hid)]));
+      this.events.push(...ev.map(e => ({ round: r, ...e })));
+      this.history.push(rec);
+      return rec;
+    }
+    final() { return metrics(predict(this.theta, this.test), this.test.y); }
+  }
+
+  root.MedSim = { RNG, makeNetwork, makeCommonTest, initTheta, predict, localTrain, aggregate, TrustEngine,
+    epsilon, rdpStep, Ledger, maskedViews, metrics, auc, Federation, ATTACKS, DEFENSES, FEATURES, P, PROFILES };
+  if (typeof module !== "undefined" && module.exports) module.exports = root.MedSim;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+</script>
+<script>
+/* MedFederate website (layout after the Stitch "MedFederate Healthcare Intelligence Platform" screens).
+ * Live simulators use sim.js; every measured figure comes from data.json, which web/build_data.py
+ * builds from results/*.json — no hand-typed metrics. */
+{
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const f3 = x => (x == null || Number.isNaN(+x)) ? "—" : Number(x).toFixed(3);
+  const f2 = x => (x == null || Number.isNaN(+x)) ? "—" : Number(x).toFixed(2);
+  const pct = x => x == null ? "—" : Math.round(x * 100) + "%";
+  const fdelta = d => { const e = Math.round(Math.log10(d)); return Math.abs(d - 10 ** e) < 1e-12 ? `1e${e}` : String(d); };
+  const sgn = x => (x >= 0 ? "+" : "−") + f3(Math.abs(x));
+  const ms = n => `<span class="ms" aria-hidden="true">${n}</span>`;
+  const NAMES = ["CityCare", "RuralHealth", "HeartFirst", "MediPlus"];
+  const DESC = ["Urban general hospital · younger, lower-risk patients", "Rural hospital · older patients", "Cardiac centre · high-risk referrals", "Mixed regional hospital"];
+  const nameOf = id => id >= 1000 ? `Sybil ${id - 999}` : NAMES[id];
+  const node = id => id >= 1000 ? "fake client" : `node-0${id + 1}`;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const C = { pri: "var(--pri)", soft: "var(--outl)", info: "var(--info)", warn: "var(--warn)", err: "var(--err)", s2: "var(--s2)", s3: "var(--s3)" };
+  const S = window.MedSim;
+  const SIMNET = S.makeNetwork(4, 0, 0.6);
+
+  // ---------------------------------------------------------------- shell
+  const VIEWS = ["overview", "network", "training", "privacy", "security", "analytics", "consensus", "governance", "about"];
+  function route() {
+    const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
+    VIEWS.forEach(x => $("v-" + x).classList.toggle("on", x === v));
+    document.querySelectorAll("#nav a").forEach(a => { if (a.getAttribute("href") === "#" + v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    document.body.classList.remove("nav"); $("navBtn").setAttribute("aria-expanded", "false");
+    window.scrollTo(0, 0);
+    requestAnimationFrame(() => charts.forEach((_, svg) => drawLine(svg)));
+    if (v === "security") drawNet(lastRec);
+  }
+  addEventListener("hashchange", route);
+  $("navBtn").onclick = () => { const o = document.body.classList.toggle("nav"); $("navBtn").setAttribute("aria-expanded", o); };
+  $("scrim").onclick = () => document.body.classList.remove("nav");
+  const isDark = () => (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+  const themeIcon = () => $("themeIcon").textContent = isDark() ? "light_mode" : "dark_mode";
+  $("themeBtn").onclick = () => { const t = isDark() ? "light" : "dark"; document.documentElement.dataset.theme = t; try { localStorage.setItem("medfederate-theme", t); } catch (e) {} themeIcon(); };
+  themeIcon();
+  const help = open => { $("help").hidden = !open; $("helpBtn").setAttribute("aria-expanded", open); };
+  $("helpBtn").onclick = () => help($("help").hidden);
+  $("helpClose").onclick = () => help(false);
+  addEventListener("keydown", e => { if (e.key === "Escape") { help(false); document.body.classList.remove("nav"); } });
+
+  // ---------------------------------------------------------------- charts
+  const tip = $("tip"), charts = new Map();
+  const chartRO = new ResizeObserver(es => es.forEach(e => charts.has(e.target) && drawLine(e.target)));
+  function lineChart(svg, cfg) { charts.set(svg, cfg); drawLine(svg); chartRO.observe(svg); }
+  function legend(el, series) { el.innerHTML = series.filter(s => s.name).map(s => `<span><i class="${s.dash ? "dash" : ""}" style="border-color:${s.color}"></i>${esc(s.name)}</span>`).join(""); }
+  function ticks(a, b, n) {
+    const st = Math.pow(10, Math.floor(Math.log10((b - a) / n))), e = (b - a) / n / st;
+    const step = st * (e >= 5 ? 10 : e >= 2 ? 5 : e >= 1 ? 2 : 1), out = [];
+    for (let v = Math.ceil(a / step) * step; v <= b + 1e-9; v += step) out.push(+v.toFixed(10));
+    return out;
+  }
+  function drawLine(svg) {
+    const c = charts.get(svg), W = svg.clientWidth, Hh = +svg.getAttribute("height") || 240;
+    if (!c || !W) return;
+    const m = { l: 42, r: 12, t: 10, b: 26 }, iw = Math.max(60, W - m.l - m.r), ih = Hh - m.t - m.b;
+    const pts = c.series.flatMap(s => s.pts.filter(p => p[1] != null));
+    if (!pts.length && c.xMax == null) { svg.innerHTML = ""; return; }
+    const logx = !!c.logx;
+    let x0 = c.xMin ?? Math.min(...pts.map(p => p[0])), x1 = c.xMax ?? Math.max(...pts.map(p => p[0]));
+    let y0 = c.yMin ?? Math.min(...pts.map(p => p[1])), y1 = c.yMax ?? Math.max(...pts.map(p => p[1]));
+    if (x1 === x0) x1 = x0 + 1; if (!(y1 > y0)) y1 = y0 + 0.01;
+    const tx = v => logx ? Math.log(v) : v;
+    const X = v => m.l + (tx(v) - tx(x0)) / (tx(x1) - tx(x0)) * iw, Y = v => m.t + (1 - (v - y0) / (y1 - y0)) * ih;
+    const yt = ticks(y0, y1, c.yTicks || 4), xt = logx ? [1, 2, 5, 10, 20, 50, 100, 200, 500].filter(v => v >= x0 && v <= x1) : ticks(x0, x1, Math.max(2, Math.min(6, Math.floor(iw / 70))));
+    let s = "";
+    yt.forEach(v => s += `<line x1="${m.l}" x2="${m.l + iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="${v === y0 ? "" : "2 4"}"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${+v.toFixed(3)}</text>`);
+    xt.forEach(v => s += `<text x="${X(v)}" y="${m.t + ih + 17}" text-anchor="middle">${c.xfmt ? c.xfmt(v) : +v.toFixed(2)}</text>`);
+    (c.hlines || []).forEach(h => { if (h.y < y0 || h.y > y1) return; s += `<line x1="${m.l}" x2="${m.l + iw}" y1="${Y(h.y)}" y2="${Y(h.y)}" stroke="${h.color || "var(--outl)"}" stroke-dasharray="4 4" stroke-width="1.2"/><text x="${m.l + iw}" y="${Y(h.y) - 5}" text-anchor="end">${esc(h.label)}</text>`; });
+    (c.vlines || []).forEach(h => s += `<line x1="${X(h.x)}" x2="${X(h.x)}" y1="${m.t}" y2="${m.t + ih}" stroke="var(--info)" stroke-dasharray="3 3"/><text x="${X(h.x) + 5}" y="${m.t + 11}">${esc(h.label)}</text>`);
+    if (c.diag) s += `<line x1="${X(x0)}" y1="${Y(y0)}" x2="${X(x1)}" y2="${Y(y1)}" stroke="var(--outl)" stroke-dasharray="4 4"/>`;
+    c.series.forEach(se => {
+      const p = se.pts.filter(q => q[1] != null);
+      if (!p.length) return;
+      const d = p.map((q, i) => (i ? "L" : "M") + X(q[0]).toFixed(1) + " " + Y(q[1]).toFixed(1)).join("");
+      if (se.area && p.length > 1) s += `<path d="${d}L${X(p[p.length - 1][0]).toFixed(1)} ${Y(y0)}L${X(p[0][0]).toFixed(1)} ${Y(y0)}Z" fill="${se.color}" opacity=".1"/>`;
+      if (!se.dots || se.line) s += `<path d="${d}" fill="none" stroke="${se.color}" stroke-width="${se.w || 2}" ${se.dash ? 'stroke-dasharray="5 4"' : ""} stroke-linejoin="round" stroke-linecap="round"/>`;
+      if (se.dots) p.forEach(q => s += `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="4" fill="${se.color}" stroke="var(--sf)" stroke-width="2"/>` + (q[2] && se.labels ? `<text x="${X(q[0])}" y="${Y(q[1]) - 9}" text-anchor="middle">${esc(q[2])}</text>` : ""));
+      else if (se.endDot) { const l = p[p.length - 1]; s += `<circle cx="${X(l[0])}" cy="${Y(l[1])}" r="4" fill="${se.color}" stroke="var(--sf)" stroke-width="2"/>`; }
+    });
+    s += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="var(--outl)" visibility="hidden"/><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent" class="hit"/>`;
+    svg.innerHTML = s;
+    const hit = svg.querySelector(".hit"), xh = svg.querySelector(".xh");
+    hit.onpointermove = ev => {
+      const r = svg.getBoundingClientRect(), px = ev.clientX - r.left;
+      let best = null;
+      c.series.forEach(se => se.pts.forEach(q => { if (q[1] == null) return; const d = Math.abs(X(q[0]) - px); if (!best || d < best.d - 0.5) best = { d, x: q[0] }; }));
+      if (!best) return;
+      xh.setAttribute("x1", X(best.x)); xh.setAttribute("x2", X(best.x)); xh.setAttribute("visibility", "visible");
+      const rows = c.series.filter(se => se.name).map(se => { const q = se.pts.find(p => p[0] === best.x); return q && q[1] != null ? `${esc(se.name)}: <b>${f3(q[1])}</b>${q[2] ? " (" + esc(q[2]) + ")" : ""}` : ""; }).filter(Boolean);
+      tip.innerHTML = `${esc(c.xname || "x")} ${c.xfmt ? c.xfmt(best.x) : +(+best.x).toFixed(3)}<br>${rows.join("<br>")}`;
+      tip.style.display = "block"; tip.style.left = Math.min(ev.clientX + 14, innerWidth - 270) + "px"; tip.style.top = ev.clientY + 14 + "px";
+    };
+    hit.onpointerleave = () => { tip.style.display = "none"; xh.setAttribute("visibility", "hidden"); };
+  }
+  const bars = (rows, lo, hi) => rows.map(r => {
+    const w = r.v == null ? 0 : Math.max(0, Math.min(100, (r.v - lo) / (hi - lo) * 100));
+    return `<div class="bar"><span>${esc(r.label)}</span><div class="tr" title="${esc(r.label)}: ${esc(r.text ?? f3(r.v))}"><div class="fl ${r.cls || ""}" style="width:${w}%"></div></div><b>${esc(r.text ?? f3(r.v))}</b></div>`;
+  }).join("");
+
+  // ======================================================= TRAINING (live)
+  const STEPS = ["Key exchange & quorum", "Local epochs", "Aggregation", "Global validation"];
+  let tf = null, tRunning = false, tTimer = null;
+  $("tHosp").innerHTML = SIMNET.map(h => `<label class="chk"><input type="checkbox" id="tH${h.hid}" checked>${esc(h.name)}<span class="mono">${h.n} patients</span></label>`).join("");
+  function tOpts() {
+    const agg = document.querySelector("input[name=agg]:checked").value, dp = $("tDp").checked, b = +$("tBudget").value;
+    return { seed: 0, attack: "none", defense: agg === "fedprox" ? "fedavg" : agg, mu: agg === "fedprox" ? 0.01 : 0,
+      include: SIMNET.map(h => h.hid).filter(i => $("tH" + i).checked), epochs: Math.max(1, Math.min(5, +$("tEpochs").value || 3)),
+      dp: dp ? { sigma: +$("tSigma").value, clip: 1 } : null, epsLimit: dp && b < 21 ? b : null, agg };
+  }
+  const tRounds = () => Math.max(2, Math.min(40, +$("tRounds").value || 15));
+  function tLabels() {
+    $("tSigmaV").textContent = (+$("tSigma").value).toFixed(1);
+    $("tBudgetV").textContent = +$("tBudget").value >= 21 ? "no limit" : (+$("tBudget").value).toFixed(1);
+    $("tSigma").disabled = $("tBudget").disabled = !$("tDp").checked;
+    const n = SIMNET.filter(h => $("tH" + h.hid).checked).length;
+    $("tStart").disabled = n < 2;
+    $("tStart").lastChild.textContent = n < 2 ? "Select at least 2 hospitals" : "Start experiment";
+  }
+  const AGGNAME = { fedavg: "FedAvg", fedprox: "FedProx (μ = 0.01)", trust: "Trust-weighted v2", secure_agg: "Secure aggregation" };
+  function tHeader(phase) {
+    const o = tOpts(), R = tRounds(), r = tf ? Math.min(R, tf.round + (tRunning && phase != null && phase <= 1 ? 1 : 0)) : 0;
+    const done = tf && r >= R, skipped = tf?.history.at(-1)?.skipped;
+    $("tState").className = "chip " + (done ? "ok" : tRunning ? "info" : "");
+    $("tState").innerHTML = done ? `${ms("check_circle")}Complete · ${r} rounds` : tf ? `${ms("sync")}${tRunning ? "Active" : "Paused"} · Round ${r} / ${R}` : "Idle";
+    $("tName").textContent = `Live run · ${AGGNAME[o.agg]}${o.dp ? " + DP" : ""}`;
+    $("tMeta").textContent = `${o.include.length}/4 clients · ${o.epochs} local epoch${o.epochs > 1 ? "s" : ""}${o.dp ? ` · σ ${o.dp.sigma}${o.epsLimit ? ` · ε ≤ ${o.epsLimit}` : ""}` : ""}`;
+    $("tBar").style.width = (tf ? r / R * 100 : 0) + "%";
+    $("tSteps").innerHTML = STEPS.map((s, i) => {
+      const st = phase == null ? (done ? "done" : "") : i < phase ? "done" : i === phase ? "now" : "";
+      const lbl = i === 1 ? `${s} (${o.epochs})` : i === 2 ? (o.agg === "secure_agg" ? "Secure aggregation" : o.agg === "trust" ? "Trust scoring & aggregation" : "Aggregation") : s;
+      return `<span class="${st}">${ms(st === "done" ? "check_circle" : st === "now" ? "pending" : "radio_button_unchecked")}${i + 1}. ${esc(lbl)}</span>`;
+    }).join("");
+    $("tPauseText").textContent = tRunning ? "Pause round" : tf && !done ? "Resume" : "Pause round";
+    $("tPauseIcon").textContent = tRunning ? "pause" : "play_arrow";
+    $("tPause").disabled = !tf || done;
+    if (skipped) $("tState").className = "chip warn";
+  }
+  function tDraw() {
+    const R = tRounds(), h = tf ? tf.history : [];
+    lineChart($("tLoss"), { series: [{ color: C.info, pts: h.map(x => [x.round, x.val_loss]), endDot: true }], xMin: 0, xMax: R, xname: "Round", yTicks: 3 });
+    lineChart($("tAuc"), { series: [{ color: C.pri, pts: h.map(x => [x.round, x.auc]), endDot: true, area: true }], xMin: 0, xMax: R, yMin: 0.5, yMax: 1, xname: "Round", yTicks: 3 });
+    const last = h.at(-1);
+    $("tLossV").textContent = last ? last.val_loss.toFixed(3) : "—";
+    $("tAucV").textContent = last ? f3(last.auc) : "—";
+    const o = tOpts();
+    $("tRoundTitle").textContent = last && last.round ? `Round ${last.round} participating clients` : "Participating clients";
+    $("tQuorum").textContent = last && last.round ? `${last.participants.length} / ${o.include.length} quorum ${last.skipped ? "lost" : "met"}` : "";
+    $("tClients").innerHTML = SIMNET.map(hh => {
+      const id = hh.hid, inc = o.include.includes(id), ev = last?.events?.find(e => e.hid === id), on = last?.participants?.includes(id);
+      const st = !inc ? ["", "Not selected"] : !last || !last.round ? ["", "Waiting"] : ev ? ["warn", ev.event === "budget exhausted" ? "Blocked · budget" : ev.event] : on ? (last.actions?.[id] && last.actions[id] !== "accept" ? [last.actions[id], last.actions[id]] : ["ok", "Submitted"]) : ["", "Idle"];
+      return `<tr><td>${esc(hh.name)}<small>${node(id)}</small></td><td><span class="chip ${st[0]}">${esc(st[1])}</span></td><td class="n">${hh.n}</td><td class="n">${on && last.norms ? last.norms[id].toFixed(3) : "—"}</td><td class="n">${o.dp && last?.eps ? f2(last.eps[id]) : "—"}</td></tr>`;
+    }).join("");
+  }
+  function tLog(rec) {
+    const L = [];
+    if (rec.skipped) L.push(["warn", "error", `Round ${rec.round}: quorum lost`, "Fewer than 2 hospitals could train; the model was kept unchanged."]);
+    rec.events.filter(e => e.hid != null).forEach(e => L.push(["warn", "block", `Round ${rec.round}: ${nameOf(e.hid)} ${e.event}`, e.event === "budget exhausted" ? "The ledger blocked this hospital before it could exceed its ε budget." : ""]));
+    Object.entries(rec.actions || {}).forEach(([h, a]) => a !== "accept" && L.push(["warn", "flag", `Round ${rec.round}: ${nameOf(+h)} ${a === "downweight" ? "down-weighted" : a === "flag" ? "flagged for review" : "quarantined"}`, ""]));
+    if (!L.length && rec.round % 5 === 0) L.push(["ok", "check_circle", `Round ${rec.round}: all ${rec.participants.length} updates aggregated`, `ROC-AUC ${f3(rec.auc)}`]);
+    if (!L.length) return;
+    if ($("tLog").firstElementChild?.tagName === "P") $("tLog").innerHTML = "";
+    $("tLog").insertAdjacentHTML("afterbegin", L.map(([c, i, t, s]) => `<div class="ev ${c}">${ms(i)}<div>${esc(t)}${s ? `<small>${esc(s)}</small>` : ""}</div></div>`).join(""));
+    while ($("tLog").children.length > 8) $("tLog").lastElementChild.remove();
+  }
+  function tReset() {
+    tRunning = false; clearTimeout(tTimer); tf = null;
+    $("tLog").innerHTML = `<p class="sub">Start an experiment to see quorum, budget and aggregation events.</p>`;
+    tHeader(null); tDraw();
+  }
+  function tTick() {
+    if (!tRunning) return;
+    if (tf.round >= tRounds()) { tRunning = false; tHeader(null); return; }
+    const gap = reduce ? 0 : 90; let ph = 0;
+    const phase = () => {
+      if (!tRunning) { tHeader(null); return; }
+      tHeader(ph);
+      if (ph === 1) { const rec = tf.step(); tDraw(); tLog(rec); }
+      if (ph++ < 3) tTimer = setTimeout(phase, gap); else tTimer = setTimeout(tTick, gap);
+    };
+    phase();
+  }
+  function tStart() {
+    tReset();
+    const o = tOpts();
+    if (o.include.length < 2) return;
+    tf = new S.Federation(o); tRunning = true; tHeader(0); tDraw(); tTick();
+  }
+  $("tForm").onsubmit = e => { e.preventDefault(); tStart(); };
+  $("tPause").onclick = () => { if (!tf) return; tRunning = !tRunning; if (tRunning) tTick(); else { clearTimeout(tTimer); tHeader(null); } };
+  $("tReset").onclick = tReset;
+  $("ovRun").onclick = () => { location.hash = "training"; tStart(); };
+  ["tSigma", "tBudget", "tDp", "tRounds", "tEpochs", ...SIMNET.map(h => "tH" + h.hid)].forEach(id => $(id).addEventListener("input", () => { tLabels(); if (!tRunning) tHeader(null); }));
+  document.querySelectorAll("input[name=agg]").forEach(r => r.addEventListener("change", () => { if (!tRunning) tHeader(null); }));
+  tLabels(); tReset();
+
+  // ======================================================= SECURITY sandbox
+  let lastRec = null, aRunning = false;
+  const PRESETS = [
+    ["Poisoning vs FedAvg", { attack: "poison", defense: "fedavg" }], ["Poisoning vs trust v2", { attack: "poison", defense: "trust" }],
+    ["Sybils vs trust v1", { attack: "sybil", defense: "trust_v1" }], ["Sybils vs trust v2", { attack: "sybil", defense: "trust" }],
+    ["Label flip vs median", { attack: "labelflip", defense: "median" }], ["Poisoning vs secure agg.", { attack: "poison", defense: "secure_agg" }]];
+  $("presets").innerHTML = PRESETS.map((p, i) => `<button type="button" data-p="${i}">${esc(p[0])}</button>`).join("");
+  $("presets").onclick = e => { const b = e.target.closest("button"); if (!b || aRunning) return; const p = PRESETS[+b.dataset.p][1]; $("attack").value = p.attack; $("defense").value = p.defense; aLabels(); aRun(); };
+  function aLabels() { $("aRoundsV").textContent = $("aRounds").value; $("attacker").disabled = ["none", "sybil"].includes($("attack").value); }
+  ["attack", "aRounds"].forEach(id => $(id).addEventListener("input", aLabels)); aLabels();
+  const DEFNAME = { fedavg: "FedAvg", median: "Coordinate median", trimmed_mean: "Trimmed mean", clip_fedavg: "Norm clipping", trust: "Trust engine v2", trust_v1: "Trust engine v1", guard: "Validation guard", secure_agg: "Secure aggregation" };
+  function aRun() {
+    if (aRunning) return;
+    const o = { seed: 0, attack: $("attack").value, attacker: +$("attacker").value, defense: $("defense").value, scale: 5, nSybil: 2 };
+    const R = +$("aRounds").value, f = new S.Federation(o), base = new S.Federation({ seed: 0 });
+    aRunning = true; $("aRun").disabled = true;
+    $("aResult").className = "result idle"; $("aResult").innerHTML = "<b>Running…</b>Training the attacked network and its clean twin round by round.";
+    const series = () => [{ name: "This sandbox run", color: C.pri, w: 2.5, pts: f.history.map(h => [h.round, h.auc]), endDot: true }, { name: "Clean twin (no attack, FedAvg)", color: C.soft, dash: true, pts: base.history.map(h => [h.round, h.auc]) }];
+    legend($("aLegend"), series());
+    const tick = () => {
+      const rec = f.step(); base.step(); lastRec = rec;
+      lineChart($("aChart"), { series: series(), xMin: 0, xMax: R, yMin: 0, yMax: 1, xname: "Round", yTicks: 2, hlines: [{ y: 0.5, label: "coin flip" }] });
+      aTrust(rec); drawNet(rec);
+      if (f.round < R) setTimeout(tick, reduce ? 0 : 120);
+      else {
+        aRunning = false; $("aRun").disabled = false;
+        const a = f.final().auc, b = base.final().auc, held = a >= b - 0.05;
+        const caught = Object.entries(rec.actions || {}).filter(([h, x]) => rec.evil.includes(+h) && x !== "accept").length;
+        $("aResult").className = "result " + (held ? "ok" : "bad");
+        $("aResult").innerHTML = `<b>${o.attack === "none" ? "Honest network" : held ? "Defence held" : "Defence failed"}: ROC-AUC ${f3(a)} vs ${f3(b)} clean</b>${esc(DEFNAME[o.defense])}${o.attack === "none" ? " on an honest network." : held ? " kept the model close to the clean twin." : " let the attack through."}${rec.evil.length ? ` ${caught} of ${rec.evil.length} malicious update${rec.evil.length > 1 ? "s" : ""} acted on in the last round.` : ""}`;
+      }
+    };
+    tick();
+  }
+  $("aRun").onclick = aRun;
+  function aTrust(rec) {
+    $("sRound").textContent = `Round ${rec.round} · ${DEFNAME[$("defense").value]}`;
+    const tb = $("sTrust");
+    if (rec.serverView) {
+      tb.innerHTML = `<tr><td colspan="5"><b>What the server receives from CityCare:</b> <span class="mono">${rec.serverView.slice(0, 3).map(v => v.toLocaleString()).join(", ")} …</span><br><b>The real update:</b> <span class="mono">${rec.plainUpdate.slice(0, 3).map(v => v.toFixed(5)).join(", ")} …</span><br><span class="sub">Masks cancel only in the sum, so no single update can be scored or rejected.</span></td></tr>`;
+      return;
+    }
+    tb.innerHTML = rec.participants.map(id => {
+      const g = rec.signals?.[id], bad = rec.evil.includes(id);
+      const sc = g ? Math.round(g.score * 100) : null, col = sc == null ? "" : sc >= 65 ? "var(--ok)" : sc >= 50 ? "var(--warn)" : "var(--err)";
+      return `<tr><td>${esc(nameOf(id))}${bad ? ' <span class="chip evil">attacker</span>' : ""}<small>${node(id)}</small></td><td class="n" style="color:${col}">${sc == null ? "—" : `${sc} / 100`}</td><td class="n">${g ? f3(g.V) : "—"}</td><td class="n">${rec.norms ? rec.norms[id].toFixed(3) : "—"}</td><td>${g ? `<span class="chip ${g.action}">${g.action === "accept" ? "Accepted" : g.action === "downweight" ? "Down-weighted" : g.action === "flag" ? "Flagged for review" : "Quarantined"}</span>` : '<span class="chip">Not scored</span>'}</td></tr>`;
+    }).join("");
+  }
+  const ACOL = { accept: "var(--ok)", downweight: "var(--warn)", flag: "var(--s3)", quarantine: "var(--err)" };
+  const netRO = new ResizeObserver(() => drawNet(lastRec)); netRO.observe($("net"));
+  function building(x, y, label, sub, col, evil, w) {
+    return `<g transform="translate(${x - 48},${y - 34})"><ellipse cx="48" cy="66" rx="50" ry="6" fill="var(--cont)"/>
+      <rect x="0" y="12" width="96" height="52" rx="8" fill="var(--sf)" stroke="var(--line)" stroke-width="1.5"/>
+      <rect x="30" y="0" width="36" height="22" rx="6" fill="var(--sf)" stroke="var(--line)" stroke-width="1.5"/>
+      <path d="M48 5v12M42 11h12" stroke="#0F8B83" stroke-width="3" stroke-linecap="round"/>
+      ${[0, 1, 2, 3].map(i => `<rect x="${12 + i * 20}" y="28" width="12" height="9" rx="2" fill="var(--pc)"/><rect x="${12 + i * 20}" y="44" width="12" height="9" rx="2" fill="var(--pc)"/>`).join("")}
+      <rect x="0" y="58" width="96" height="6" rx="3" fill="${col}" opacity="${0.35 + 0.65 * w}"/>
+      ${evil ? `<rect x="58" y="-10" width="56" height="18" rx="9" fill="var(--ink)"/><text x="86" y="3" text-anchor="middle" style="fill:var(--sf);font:600 11px 'Instrument Sans',sans-serif">attacker</text>` : ""}</g>
+      <text x="${x}" y="${y + 50}" text-anchor="middle" style="fill:var(--ink);font:600 14px 'Instrument Sans',sans-serif">${esc(label)}</text>
+      <text x="${x}" y="${y + 66}" text-anchor="middle" style="fill:var(--soft);font:12px 'Instrument Sans',sans-serif">${esc(sub)}</text>`;
+  }
+  function drawNet(rec) {
+    const sv = $("net"); if (!sv.clientWidth) return;
+    const NW = sv.clientWidth < 560 ? 470 : 720, cx = NW / 2, cy = 180, xl = NW < 720 ? 76 : 120;
+    const POS = [[xl, 82], [NW - xl, 82], [xl, 278], [NW - xl, 278]], SPOS = [[cx, 42], [cx, 318]];
+    sv.setAttribute("viewBox", `0 -16 ${NW} 416`);
+    const d = rec ? $("defense").value : "trust", ids = rec ? rec.participants : [];
+    let lines = "", pk = "", s = "";
+    const one = (id, x, y) => {
+      const on = ids.includes(id), a = rec?.actions?.[id], sig = rec?.signals?.[id], ev = rec?.events?.find(e => e.hid === id);
+      const w = sig ? sig.weight : on ? 1 : 0.2, col = !rec || !on ? "var(--outl)" : a ? ACOL[a] : "var(--pri)";
+      lines += `<line x1="${x}" y1="${y}" x2="${cx}" y2="${cy}" stroke="${col}" stroke-width="${1.5 + 5 * w}" stroke-linecap="round" ${on || !rec ? "" : 'stroke-dasharray="5 6"'} opacity="${on || !rec ? 0.85 : 0.5}"/>`;
+      if (on && !reduce) pk += `<circle r="5" fill="${col}"><animate attributeName="cx" from="${x}" to="${cx}" dur="0.45s" fill="freeze"/><animate attributeName="cy" from="${y}" to="${cy}" dur="0.45s" fill="freeze"/><animate attributeName="opacity" values="1;1;0" dur="0.5s" fill="freeze"/></circle>`;
+      const sub = ev ? ev.event : a ? `${a} · ${Math.round(sig.score * 100)}/100` : id >= 1000 ? "fake client" : on ? "submitted" : node(id);
+      s += building(x, y, nameOf(id), sub, col, rec ? rec.evil.includes(id) : false, w);
+    };
+    POS.forEach((p, i) => one(i, ...p));
+    ids.filter(i => i >= 1000).forEach((id, j) => one(id, ...SPOS[j]));
+    const what = d === "secure_agg" ? "sees only the masked sum" : d.startsWith("trust") ? "scores every update" : d === "guard" ? "checks validation loss" : d === "fedavg" ? "averages updates" : "robust aggregation";
+    sv.innerHTML = `${lines}${pk}<g transform="translate(${cx - 64},${cy - 28})"><rect width="128" height="56" rx="12" fill="var(--pri)"/><text x="64" y="25" text-anchor="middle" style="fill:var(--onpri);font:600 14px 'Instrument Sans',sans-serif">Coordinator</text><text x="64" y="42" text-anchor="middle" style="fill:var(--onpri);opacity:.85;font:11px 'Instrument Sans',sans-serif">${esc(what)}</text></g>${s}`;
+    $("sNetNote").textContent = rec ? `Line width = weight given to each update in round ${rec.round}` : "Run the sandbox to animate";
+  }
+
+  // ======================================================= RESULTS
+  const NICE = { fedavg: "FedAvg", fedprox: "FedProx", median: "Median", trimmed_mean: "Trimmed", clip_fedavg: "Clipping", trust: "Trust v2", trust_v1: "Trust v1", guard: "Guard", secure_agg: "Secure agg.",
+    none: "No attack", poison: "Poisoning", noise: "Noise", labelflip: "Label flip", freerider: "Free-rider", sybil: "Sybils", dropout: "Dropout" };
+  const nice = k => NICE[k] || k.replace(/_/g, " ");
+  const embedded = document.getElementById("medfed-data");
+  (embedded ? Promise.resolve(JSON.parse(embedded.textContent)) : fetch("data.json").then(r => r.json())).then(render).catch(err => {
+    document.querySelectorAll(".view .head").forEach(h => h.insertAdjacentHTML("afterend", `<div class="result bad"><b>Results could not be loaded</b>${esc(err.message)}. Serve the web folder over HTTP (python -m http.server --directory web) or open web/dist/medfederate.html.</div>`));
+  });
+
+  function render(D) {
+    if (D.meta?.disclaimer) $("disc").textContent = D.meta.disclaimer;
+    const e1 = D.e1, e2 = D.e2, e3 = D.e3, e4 = D.e4, e7 = D.e7, e8 = D.e8, e9 = D.e9;
+    const seeds = D.meta?.seeds?.length;
+    // ------------------------------------------------ overview KPIs
+    if (e1) {
+      $("kAuc").textContent = f3(e1.methods.fedavg.auc[0]);
+      $("kGain").textContent = `${sgn(e1.gain[0])} vs local`;
+    }
+    if (e8) {
+      const vals = Object.values(e8.final), mx = Math.max(...vals.map(v => v.eps)), blocked = Object.keys(e8.first_block).length;
+      $("kEps").textContent = `${f2(mx)} / ${f2(e8.limit)}`;
+      $("kEpsSub").textContent = `Highest hospital after ${e8.rounds} rounds · ${blocked} blocked at the cap`;
+      $("pbEps").textContent = `ε = ${f2(mx)}`; $("pbMax").textContent = `of ${f2(e8.limit)} max`;
+      $("pbBar").style.width = Math.min(100, mx / e8.limit * 100) + "%";
+      $("pbNote").textContent = `${pct(mx / e8.limit)} of the per-hospital budget spent by the highest hospital across ${e8.rounds} rounds (δ = ${fdelta(D.e2?.delta ?? 1e-5)}).`;
+      $("pbRows").innerHTML = [["Secure aggregation", '<span style="color:var(--info)">Simulated</span>'], ["Noise multiplier (σ)", `<span class="mono">${f2(e8.sigma)}</span>`],
+        ["Gradient clipping", `<span class="mono">${f2(e2?.clip ?? 1)} L2</span>`], ["Ledger persistence", e8.persisted ? '<span style="color:var(--ok)">Verified after restart</span>' : "—"]]
+        .map(([a, b]) => `<div><span class="sub">${a}</span><span>${b}</span></div>`).join("");
+    }
+    if (e4) {
+      const atks = e4.attacks.filter(a => a !== "none"), ok = atks.filter(a => e4.auc[a].trust >= 0.8), bad = atks.filter(a => e4.auc[a].fedavg < 0.6);
+      $("kAtk").textContent = `${ok.length} / ${atks.length}`;
+      $("kAtkSub").textContent = `FedAvg alone fails under ${bad.length} of them`;
+      if (bad.length) { $("secCount").textContent = bad.length; $("secCount").hidden = false; }
+    }
+    if (D.e5 && e1) {
+      const ser = [{ name: `Federated (${f3(D.e5.fedavg.at(-1))})`, color: C.pri, w: 2.5, area: true, endDot: true, pts: D.e5.fedavg.map((v, i) => [i + 1, v]) },
+        { name: `Hospital alone, mean (${f3(D.e5.local.at(-1))})`, color: C.soft, dash: true, pts: D.e5.local.map((v, i) => [i + 1, v]) }];
+      legend($("ovLegend"), ser);
+      lineChart($("ovChart"), { series: ser, xname: "Round", xfmt: v => "R" + v, yTicks: 3 });
+      $("ovSum").innerHTML = `<b>Summary:</b> federated training gained ${sgn(e1.gain[0])} ROC-AUC over single-hospital baselines after ${e1.rounds} rounds${seeds ? ` (mean of ${seeds} seeds)` : ""}, with zero patient records transferred. The gain is small on this synthetic data and is reported as measured.`;
+    }
+    if (e1) {
+      $("ovHosp").innerHTML = NAMES.map((n, i) => {
+        const o = e1.own[n] || {}, dr = e7?.drift?.[n], high = dr && Object.values(dr).some(v => v[1] === "significant" || v[1] === "high"), blocked = e8?.first_block?.[n];
+        return `<tr><td>${esc(n)}<small>${node(i)} · ${esc(DESC[i].split(" · ")[0])}</small></td><td>${high ? `<span class="chip warn">${ms("warning")}Drift advisory</span>` : `<span class="chip ok">${ms("check_circle")}Connected</span>`}</td><td class="n">${f3(o.local)}</td><td class="n">${f3(o.fedavg)}</td><td class="n">${e8 ? f2(e8.final[n]?.eps) : "—"}${blocked ? `<small>blocked r${blocked}</small>` : ""}</td></tr>`;
+      }).join("");
+    }
+    const evs = [];
+    if (e4?.auc.poison) evs.push(["warn", "warning", `Poisoning breaks plain averaging`, `FedAvg ROC-AUC ${f3(e4.auc.poison.fedavg)} → trust v2 keeps ${f3(e4.auc.poison.trust)}`]);
+    if (e4?.trust?.sybil?.trust) evs.push(["ok", "verified_user", `Sybils caught by trust v2`, `${pct(e4.trust.sybil.trust.det)} detected (v1: ${pct(e4.trust.sybil.trust_v1?.det)})`]);
+    if (e3?.["dp_sigma_1.1"]) evs.push(["ok", "check_circle", `Membership-inference audit`, `Attack AUC ${f3(e3["dp_sigma_1.1"].auc[0])} with DP vs ${f3(e3.no_dp.auc[0])} without`]);
+    if (e9) evs.push(["info", "history", `Validation guard rejected ${e9.rejected} poisoned rounds`, `Registry rollback restores ${e9.rolled_to}`]);
+    $("ovEvents").innerHTML = evs.map(([c, i, t, s]) => `<div class="ev ${c}">${ms(i)}<div>${esc(t)}<small>${esc(s)}</small></div></div>`).join("");
+    const EXP = [["E1", "Local vs federated vs centralised"], ["E2", "Privacy–utility sweep"], ["E3", "Membership inference"], ["E4", "Attack × defence matrix"], ["E4B", "Trust held-out check"], ["E5", "Convergence"], ["E6", "Communication & scale"],
+      ["E7", "Clinical consensus & drift"], ["E8", "Privacy ledger"], ["E9", "Rollback & passport"], ["E10", "Calibration"], ["E11", "Client selection"]];
+    const T = D.meta?.timings || {};
+    const exRows = EXP.filter(([k]) => T[k] != null).map(([k, n]) => `<div><span><b>${k}</b> · ${esc(n)}<small>${seeds ? `${seeds} seeds · ` : ""}${f2(T[k])} s</small></span><span class="chip ok">Completed</span></div>`);
+    $("ovExps").innerHTML = exRows.slice(0, 5).join("") + `<div><span class="sub">+ ${exRows.length - 5} more experiments</span><a class="sub" href="#about">See all</a></div>`;
+    $("aboutRuns").innerHTML = exRows.join("") + (D.dist ? `<div><span><b>HTTP</b> · Hospitals as web services<small>${D.dist.nodes} processes · ${D.dist.rounds} rounds</small></span><span class="chip ok">Completed</span></div>` : "") + (D.flower ? `<div><span><b>Flower</b> · Flower + Opacus port<small>gRPC transport, PyTorch</small></span><span class="chip ok">Completed</span></div>` : "");
+
+    // ------------------------------------------------ network
+    $("hospCards").innerHTML = NAMES.map((n, i) => {
+      const o = e1?.own[n] || {}, gain = o.fedavg - o.local;
+      return `<div class="card"><div class="ch"><div><h3>${esc(n)}</h3><p class="sub mono">${node(i)}</p></div><span class="ms" aria-hidden="true">domain</span></div><p class="sub">${esc(DESC[i])}</p>
+        <div class="rows"><div><span class="sub">AUC alone</span><span class="mono">${f3(o.local)}</span></div><div><span class="sub">AUC federated</span><span class="mono" style="color:var(--ok)">${f3(o.fedavg)}</span></div>
+        <div><span class="sub">Gain</span><span class="mono">${isNaN(gain) ? "—" : sgn(gain)}</span></div><div><span class="sub">ε in ledger demo</span><span class="mono">${e8 ? f2(e8.final[n]?.eps) : "—"}</span></div></div></div>`;
+    }).join("");
+    if (e7) {
+      const feats = [...new Set(Object.values(e7.drift).flatMap(o => Object.keys(o)))];
+      $("driftTable").innerHTML = `<thead><tr><th>Hospital</th>${feats.map(f => `<th class="n">${esc(f.replace(/_/g, " "))}</th>`).join("")}</tr></thead><tbody>` +
+        Object.entries(e7.drift).map(([h, o]) => `<tr><td>${esc(h)}</td>${feats.map(f => { const v = o[f]; return `<td class="n">${v ? `${f3(v[0])} <span class="chip ${v[1] === "significant" || v[1] === "high" ? "err" : v[1] === "moderate" ? "warn" : "ok"}">${esc(v[1] || "")}</span>` : "—"}</td>`; }).join("")}</tr>`).join("") + "</tbody>";
+    }
+    const cards = [];
+    if (D.dist) cards.push(["dns", "Hospitals as web services", f3(D.dist.auc), `ROC-AUC · ${D.dist.nodes} processes · ${D.dist.mb} MB over HTTP`, "Each hospital is its own FastAPI service with its own rows and privacy ledger."]);
+    if (D.flower) { const dp = Object.values(D.flower).find(v => v.eps_opacus != null); cards.push(["hub", "Flower + Opacus port", f3(D.flower.trust?.auc ?? D.flower.fedavg?.auc), dp ? `ROC-AUC · Opacus ε ${f2(dp.eps_opacus)} vs ours ${f2(dp.eps_medfed)}` : "ROC-AUC", "Same trust and aggregation code over Flower's gRPC transport with Opacus DP-SGD."]); }
+    if (D.e6) cards.push(["compress", "Compressed updates", pct(D.e6.save), `less traffic · AUC change ${sgn(D.e6.auc_change)}`, `8-bit quantisation: ${D.e6.mb32} → ${D.e6.mb8} MB per run.`]);
+    cards.push(["deployed_code", "Docker Compose", "7", "containers", "One per hospital on an internal network, plus coordinator, API and dashboard."]);
+    $("deploy").innerHTML = cards.map(([i, t, n, s, p]) => `<div class="card"><div class="ch"><h3>${esc(t)}</h3><span class="ms" aria-hidden="true">${i}</span></div><div class="kv mono">${esc(n)}</div><p class="sub">${esc(s)}</p><p>${esc(p)}</p></div>`).join("");
+
+    // ------------------------------------------------ privacy
+    if (e8) {
+      const mx = Math.max(...Object.values(e8.final).map(v => v.eps));
+      $("pEps").textContent = `${f2(mx)} / ${f2(e8.limit)}`;
+      $("pEpsSub").textContent = `${f2(e8.limit - mx)} ε left for the highest hospital`;
+      $("pSigma").textContent = f2(e8.sigma);
+      $("pLedSub").textContent = `Ledger demo: σ ${e8.sigma}, ${e8.rounds} rounds, warning at ${pct(e8.warn)} of the cap`;
+      $("pCap").textContent = `Configured cap: ε = ${f2(e8.limit)}`;
+      $("pLedger").innerHTML = e8.names.map((n, i) => { const v = e8.final[n], b = e8.first_block[n];
+        return `<tr><td>${esc(n)}<small>${node(i)}</small></td><td class="n">${f2(v.eps)}</td><td class="n">${f2(v.remaining)} (${pct(v.remaining / e8.limit)})</td><td>${b ? `<span class="chip err">Blocked from round ${b}</span>` : v.state === "warning" ? '<span class="chip warn">Near cap</span>' : '<span class="chip ok">Within cap</span>'}</td></tr>`; }).join("");
+      const ser = e8.names.map((n, i) => ({ name: n, color: [C.pri, C.info, C.s3, C.s2][i], pts: e8.eps[n].map((v, r) => [r + 1, v]) }));
+      legend($("ledLegend"), ser);
+      lineChart($("ledgerChart"), { series: ser, xname: "Round", yMin: 0, yMax: e8.limit * 1.1, hlines: [{ y: e8.limit, label: `budget ε ${e8.limit}`, color: "var(--err)" }, { y: e8.limit * e8.warn, label: `warning ${pct(e8.warn)}` }], vlines: e8.reload_round ? [{ x: e8.reload_round, label: "restart" }] : [] });
+      const fb = Object.entries(e8.first_block);
+      $("ledgerNote").textContent = `${fb.length ? fb.map(([h, r]) => `${h} blocked from round ${r}`).join(", ") + ". " : ""}${e8.persisted ? `Process restarted at round ${e8.reload_round}; every ε reloaded exactly.` : ""}`;
+    }
+    if (e2) {
+      $("pDelta").textContent = fdelta(e2.delta); $("pClip").textContent = f2(e2.clip ?? 1);
+      const ex = e2.sweep.map(r => r.eps_max), Rs = [...new Set(e2.sweep.map(r => r.rounds))];
+      const ser = Rs.map((R, i) => ({ name: `${R} rounds`, line: true, dots: true, labels: i === Rs.length - 1, color: i ? C.pri : C.info, dash: !i,
+        pts: e2.sweep.filter(r => r.rounds === R).sort((a, b) => a.eps_max - b.eps_max).map(r => [r.eps_max, r.auc, `σ${r.sigma}`]) }));
+      ser.push({ name: `No DP (${e2.nonprivate_rounds} rounds)`, color: C.soft, dash: true, pts: [] });
+      legend($("puLegend"), ser);
+      lineChart($("puChart"), { series: ser, logx: true, xMin: Math.min(...ex) * 0.8, xMax: Math.max(...ex) * 1.25, xname: "ε", yTicks: 3,
+        yMin: Math.floor((Math.min(...e2.sweep.map(r => r.auc)) - 0.03) * 100) / 100, yMax: Math.ceil((Math.max(e2.nonprivate[0], ...e2.sweep.map(r => r.auc)) + 0.01) * 100) / 100,
+        hlines: [{ y: e2.nonprivate[0], label: `no DP ${f3(e2.nonprivate[0])}` }] });
+      $("tuner").min = Math.max(0.5, Math.floor(Math.min(...ex) * 0.6)); $("tuner").max = Math.ceil(Math.max(...ex) * 1.1);
+      const tune = () => {
+        const lim = +$("tuner").value; $("tunerV").textContent = lim.toFixed(1);
+        const ok = e2.sweep.filter(r => r.eps_max <= lim).sort((a, b) => b.auc - a.auc || a.eps_max - b.eps_max);
+        $("tunerOut").innerHTML = ok.length ? `<b>Auto-tuner recommends σ ${ok[0].sigma}, ${ok[0].rounds} rounds:</b> ROC-AUC ${f3(ok[0].auc)} with ε at most ${f2(ok[0].eps_max)} (${sgn(ok[0].auc - e2.nonprivate[0])} vs no DP). Only measured settings are recommended.`
+          : `<b>No measured setting stays under ε ${lim.toFixed(1)}.</b> The smallest measured is ${f2(Math.min(...ex))}; measure larger σ or fewer rounds.`;
+      };
+      $("tuner").addEventListener("input", tune); tune();
+    }
+    const PROT = [["DP-SGD + RDP accountant", "Per-example clipping, Gaussian noise, Poisson sampling", "ok", "Active"], ["Per-hospital privacy ledger", "Blocks a hospital before it exceeds its ε budget", "ok", e8?.persisted ? "Active · persisted" : "Active"],
+      ["Secure aggregation", "Pairwise masks; no key agreement or dropout recovery", "info", "Simulated"], ["Hospital nodes over HTTP", "Separate processes; rows never returned", "ok", D.dist ? "Demonstrated" : "Built"],
+      ["Transport encryption (TLS)", "Plain HTTP inside the demo network", "warn", "Not configured"], ["Hardware enclave (TEE)", "No attestation", "warn", "Not built"]];
+    $("pProt").innerHTML = PROT.map(([t, s, c, l]) => `<div><span>${esc(t)}<small>${esc(s)}</small></span><span class="chip ${c}">${ms(c === "ok" ? "check_circle" : c === "info" ? "info" : "warning")}${esc(l)}</span></div>`).join("");
+    if (e3) {
+      const L = { no_dp: "Federated, no DP", "dp_sigma_1.1": "Federated + DP σ 1.1", "dp_sigma_2.0": "Federated + DP σ 2.0", local_only: "One hospital alone" };
+      $("miaBars").innerHTML = bars(Object.entries(L).filter(([k]) => e3[k]).map(([k, n]) => ({ label: n, v: e3[k].auc[0], cls: k.startsWith("dp") ? "em" : "pk" })), 0.45, 0.75);
+      const nd = e3.no_dp, dp = e3["dp_sigma_1.1"];
+      $("miaNote").textContent = `Bars start at 0.45. Above chance in ${nd.sig} of ${nd.n} seeds without DP and ${dp?.sig ?? "—"} of ${dp?.n ?? "—"} with DP. The audit uses small, over-trained models and a deliberately large ε (${dp?.eps ? f2(dp.eps[0]) : "—"}) to give the attack a chance.`;
+      $("sMia").textContent = f3(dp?.auc[0]); $("sMiaSub").textContent = `Attack AUC with DP (${f3(nd.auc[0])} without); 0.5 = guessing`;
+    }
+    // ------------------------------------------------ security
+    if (e4) {
+      const defs = e4.defenses;
+      const cell = v => v < 0.6 ? "background:var(--ec);color:var(--onec)" : `background:color-mix(in srgb,var(--pri) ${Math.round(8 + 30 * Math.max(0, Math.min(1, (v - 0.8) / 0.09)))}%,transparent)`;
+      $("heat").innerHTML = `<thead><tr><th>Attack ↓ · Defence →</th>${defs.map(d => `<th>${esc(nice(d))}</th>`).join("")}</tr></thead><tbody>` +
+        e4.attacks.map(a => `<tr><td>${esc(nice(a))}</td>${defs.map(d => { const v = e4.auc[a][d]; return `<td style="${cell(v)}" title="${esc(nice(a))} × ${esc(nice(d))}: ROC-AUC ${f3(v)}">${f3(v)}</td>`; }).join("")}</tr>`).join("") + "</tbody>";
+      const p = e4.auc.poison;
+      if (p) { $("sPois").textContent = f3(p.fedavg); $("sPoisSub").textContent = `ROC-AUC under poisoning; trust v2 keeps ${f3(p.trust)}`; }
+      const tr = Object.entries(e4.trust).filter(([, v]) => v.trust && v.trust_v1);
+      const nn = e4.trust.none;
+      if (nn) { $("sFp").textContent = pct(nn.trust.dw); $("sFpSub").textContent = `Honest updates down-weighted with no attack (v1: ${pct(nn.trust_v1.dw)})`; $("sAgg").textContent = `Catches sybils ${pct(e4.trust.sybil?.trust?.det)} · clipping on every update`; }
+      $("dwBars").innerHTML = tr.flatMap(([a, v]) => [{ label: `${nice(a)} · v1`, v: v.trust_v1.dw, text: pct(v.trust_v1.dw), cls: "pk" }, { label: `${nice(a)} · v2`, v: v.trust.dw, text: pct(v.trust.dw), cls: "em" }]).map(r => bars([r], 0, 1)).join("");
+      $("detBars").innerHTML = tr.filter(([, v]) => v.trust.det != null).flatMap(([a, v]) => [{ label: `${nice(a)} · v1`, v: v.trust_v1.det, text: pct(v.trust_v1.det), cls: "pk" }, { label: `${nice(a)} · v2`, v: v.trust.det, text: pct(v.trust.det), cls: "em" }]).map(r => bars([r], 0, 1)).join("");
+    }
+    if (D.e4b) {
+      $("holdTitle").textContent = `Held-out check on unseen seeds (${D.e4b.seeds.join(", ")})`;
+      $("holdTable").tBodies[0].innerHTML = D.e4b.rows.map(r => `<tr><td>${esc(nice(r.attack))}</td><td>${esc(r.v)}</td><td class="n">${r.det == null ? "—" : pct(r.det)}</td><td class="n">${pct(r.dw)}</td><td class="n">${f3(r.auc)}</td></tr>`).join("");
+    }
+    // ------------------------------------------------ analytics
+    if (e1) {
+      $("anLead").textContent = `Federated ROC-AUC ${f3(e1.methods.fedavg.auc[0])} vs ${f3(e1.methods.local_mean.auc[0])} for the average hospital alone${seeds ? `, mean of ${seeds} seeds` : ""}.`;
+      const order = ["local:CityCare", "local:RuralHealth", "local:HeartFirst", "local:MediPlus", "fedavg", "fedprox", "centralized_reference"];
+      const lab = k => k.startsWith("local:") ? k.slice(6) + " alone" : k === "centralized_reference" ? "Centralised (reference)" : nice(k);
+      const rows = order.filter(k => e1.methods[k]).map(k => ({ label: lab(k), v: e1.methods[k].auc[0], cls: k.startsWith("fed") ? "em" : k.startsWith("cent") ? "pk" : "" }));
+      $("methodBars").innerHTML = bars(rows, 0.8, Math.max(...rows.map(r => r.v)) + 0.01);
+      $("ownTable").innerHTML = Object.entries(e1.own).map(([h, v]) => `<tr><td>${esc(h)}</td><td class="n">${f3(v.local)}</td><td class="n" style="color:var(--ok)">${f3(v.fedavg)}</td><td class="n">${f3(v.personalized)}</td></tr>`).join("");
+    }
+    if (D.e5) {
+      const M = { fedavg: [C.pri, "FedAvg"], local: [C.soft, "Alone (mean)"], "dp_sigma_1.5": [C.info, "FedAvg + DP σ1.5"], fedavg_under_poison: [C.err, "FedAvg, poisoned"], trust_under_poison: [C.s3, "Trust v2, poisoned"] };
+      const ser = Object.entries(M).filter(([k]) => D.e5[k]).map(([k, [c, n]]) => ({ name: n, color: c, dash: k === "local", pts: D.e5[k].map((v, i) => [i + 1, v]) }));
+      legend($("convLegend"), ser); lineChart($("convChart"), { series: ser, xname: "Round", yTicks: 4 });
+    }
+    if (D.e10) {
+      const M = { fedavg: [C.pri, "FedAvg"], local_only: [C.soft, "Alone"], "dp_sigma_1.5": [C.err, "DP σ 1.5"], personalized: [C.info, "Fine-tuned"] };
+      const ser = Object.entries(M).filter(([k]) => D.e10[k]).map(([k, [c, n]]) => ({ name: `${n} · ECE ${f3(D.e10[k].ece[0])}`, color: c, pts: D.e10[k].x.map((x, i) => [x, D.e10[k].y[i]]).filter(p => p[0] != null && p[1] != null) }));
+      legend($("calLegend"), ser);
+      lineChart($("calChart"), { series: ser, diag: true, xMin: 0, xMax: 1, yMin: 0, yMax: 1, xname: "Predicted" });
+      $("calNote").textContent = "ECE = expected calibration error (lower is better). DP noise hurts calibration more than accuracy.";
+    }
+    if (D.e11) {
+      const a = D.e11.random, b = D.e11.representation, c = D.e11.cfg;
+      $("selSub").textContent = `${c.k} of ${c.hospitals} hospitals per round for ${c.rounds} rounds, picked to mirror the network's age mix (noisy histograms) vs at random.`;
+      $("selBox").innerHTML = `<div class="bars">${bars([{ label: "Cohort distance · random", v: a.js[0], text: a.js[0].toFixed(4), cls: "pk" }, { label: "Cohort distance · repr.", v: b.js[0], text: b.js[0].toFixed(4), cls: "em" }], 0, a.js[0] * 1.1)}
+        ${bars([{ label: "ROC-AUC · random", v: a.auc[0] }, { label: "ROC-AUC · repr.", v: b.auc[0], cls: "em" }, { label: "Worst hospital · random", v: a.worst[0] }, { label: "Worst hospital · repr.", v: b.worst[0], cls: "em" }], 0.75, 0.9)}</div>
+        <div class="sum" style="margin-top:12px"><b>Finding:</b> cohorts ${Math.round(a.js[0] / b.js[0])}× closer to the network (JS divergence), but no accuracy gain on this data.</div>`;
+    }
+    if (D.e6) {
+      $("commSub").textContent = `8-bit updates cut traffic ${pct(D.e6.save)} (${D.e6.mb32} → ${D.e6.mb8} MB) with ROC-AUC change ${sgn(D.e6.auc_change)}.`;
+      $("scaleTable").innerHTML = D.e6.scale.map(x => `<tr><td>${x.k}</td><td>${x.secure ? '<span class="chip info">on</span>' : '<span class="chip">off</span>'}</td><td class="n">${f3(x.mb)}</td><td class="n">${f3(x.auc)}</td></tr>`).join("");
+    }
+    // ------------------------------------------------ consensus
+    if (e7) {
+      $("conDisc").textContent = e7.disclaimer;
+      $("cImp").textContent = `${e7.improved} / ${e7.n}`;
+      $("cReg").textContent = e7.rows.filter(r => r.reg).length;
+      $("cDis").textContent = e7.answers.any_population_disadvantaged ? "Yes" : "None";
+      $("cVer").textContent = e7.answers.suitable_for_further_evaluation ? "Suitable for further evaluation" : "Not ready";
+      $("cVer").style.color = e7.answers.suitable_for_further_evaluation ? "var(--ok)" : "var(--warn)";
+      $("conTable").innerHTML = e7.rows.map(r => `<tr><td>${esc(r.h)}</td><td class="n">${f3(r.local)}</td><td class="n" style="color:var(--ok)">${f3(r.fed)}</td><td class="n">${sgn(r.drecall)}</td><td>${r.reg ? '<span class="chip err">Yes</span>' : '<span class="chip ok">No</span>'}</td></tr>`).join("");
+      const top = e7.importance.slice(0, 10), mx = Math.max(...top.map(t => t[1]));
+      $("impBars").innerHTML = bars(top.map(([k, v]) => ({ label: k.replace(/_/g, " "), v, text: v.toFixed(3), cls: "em" })), 0, mx * 1.05);
+    }
+    // ------------------------------------------------ governance
+    if (e9) {
+      const ser = [{ name: "No guard", color: C.err, pts: e9.noguard.map((v, i) => [i + 1, v]) }, { name: "With validation guard", color: C.pri, w: 2.5, pts: e9.guard.map((v, i) => [i + 1, v]) }];
+      legend($("govLegend"), ser);
+      lineChart($("govChart"), { series: ser, vlines: [{ x: e9.start, label: "attack starts" }], xname: "Round", yMin: 0, yMax: 1 });
+      $("govNote").textContent = `Without the guard, ${e9.flagged} model versions are flagged afterwards and the registry rolls back to ${e9.rolled_to} (ROC-AUC ${f3(e9.after_rollback)}). With it, ${e9.rejected} poisoned rounds are rejected before release.`;
+      const V = { genuine: "Genuine passport", tampered_metrics: "Metrics edited after signing", modified_weights: "Weights swapped" };
+      const chip = (ok, y, n) => `<span class="chip ${ok ? "ok" : "err"}">${ms(ok ? "check_circle" : "cancel")}${ok ? y : n}</span>`;
+      $("passport").innerHTML = Object.entries(V).filter(([k]) => e9.verify[k]).map(([k, n]) => `<tr><td>${esc(n)}</td><td>${chip(e9.verify[k].signature_valid, "Valid", "Invalid")}</td><td>${chip(e9.verify[k].artifact_matches, "Yes", "No")}</td></tr>`).join("");
+      const pp = e9.passport;
+      $("ppRows").innerHTML = [["Model version", esc(pp.model_version || "—")], ["Approval status", `<span class="chip warn">${esc((pp.approval_status || "").replace(/_/g, " "))}</span>`], ["Weights SHA-256", `<span class="mono">${esc((pp.artifact_sha256 || "").slice(0, 16))}…</span>`], ["Intended use", esc(pp.intended_use || "")]]
+        .map(([a, b]) => `<div><span class="sub">${a}</span><span style="text-align:right">${b}</span></div>`).join("");
+      $("passportJson").textContent = JSON.stringify(pp, null, 2);
+    }
+  }
+
+  // copy buttons
+  document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
+    const t = b.lastChild;
+    try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); t.textContent = "Copied"; } catch { t.textContent = "Select and copy"; }
+    setTimeout(() => t.textContent = "Copy", 1600);
+  });
+  route();
+}
+
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

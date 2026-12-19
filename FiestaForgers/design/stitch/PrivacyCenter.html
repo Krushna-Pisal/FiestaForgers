@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedFederate — Privacy Center</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20; }
+    [hidden] { display: none !important; }
+  </style>
+  <script>
+    try {
+      if (localStorage.getItem('medfederate-theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- macOS-inspired Top Title Bar -->
+    <header class="sticky top-0 z-30 h-14 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant px-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="hidden sm:flex items-center gap-2 pr-2" aria-hidden="true">
+          <svg width="52" height="12" viewBox="0 0 52 12" fill="none">
+            <circle cx="6" cy="6" r="5.5" fill="#FF5F57" stroke="#E0443E" stroke-width="0.5"/>
+            <circle cx="26" cy="6" r="5.5" fill="#FEBC2E" stroke="#D89E24" stroke-width="0.5"/>
+            <circle cx="46" cy="6" r="5.5" fill="#28C840" stroke="#1AAB29" stroke-width="0.5"/>
+          </svg>
+        </div>
+        <button id="sidebar-toggle" type="button" aria-label="Toggle navigation sidebar" aria-expanded="true" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dock_to_left</span>
+        </button>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true" class="shrink-0">
+            <rect width="28" height="28" rx="7" fill="#0F8B83"/>
+            <path d="M14 7.5V20.5M7.5 14H20.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="14" cy="14" r="9.25" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.2"/>
+          </svg>
+          <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface truncate">MedFederate</span>
+          <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-info-container dark:bg-dark-info-container text-light-on-info-container dark:text-dark-on-info-container font-label text-label-sm">
+            <span class="material-symbols-outlined text-[13px]" aria-hidden="true">science</span>
+            Demo Data
+          </span>
+        </div>
+      </div>
+
+      <div class="flex-1 max-w-md hidden md:block">
+        <label for="global-search" class="sr-only">Search hospitals, rounds, models</label>
+        <div class="relative flex items-center">
+          <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+          <input id="global-search" type="search" placeholder="Search hospitals, rounds, models…" class="w-full pl-9 pr-12 py-1.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary"/>
+          <span class="absolute right-2.5 px-1.5 py-0.5 rounded-sm bg-light-surface dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">⌘K</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" aria-label="Notifications: 2 unread alerts" class="relative inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-light-warning dark:bg-dark-warning" aria-hidden="true"></span>
+        </button>
+        <button id="theme-toggle" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[20px]" id="theme-icon" aria-hidden="true">dark_mode</span>
+        </button>
+        <button type="button" aria-label="Help" class="inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">help</span>
+        </button>
+        <div class="h-5 w-px bg-light-outline-variant dark:bg-dark-outline-variant mx-1 hidden sm:block" aria-hidden="true"></div>
+        <button type="button" aria-label="User profile: Dr. Elena Vance, Network Admin" class="inline-flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+          <span class="w-7 h-7 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center font-label text-label-sm">EV</span>
+          <span class="hidden lg:flex flex-col items-start text-left">
+            <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface leading-tight">Dr. Elena Vance</span>
+            <span class="font-body text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant leading-tight">Network Admin</span>
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <div class="flex-1 flex min-w-0">
+      <!-- Left Sidebar -->
+      <aside id="app-sidebar" aria-label="Primary navigation" class="w-60 shrink-0 bg-light-surface-container-low dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant p-3 flex flex-col justify-between gap-6 hidden lg:flex">
+        <nav class="flex flex-col gap-1">
+          <a href="../overview/Overview.html" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="#hospital-network" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">domain</span>
+            <span>Hospital Network</span>
+          </a>
+          <a href="../federated-training/FederatedTraining.html" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">hub</span>
+            <span>Federated Training</span>
+          </a>
+          <a href="../privacy-center/PrivacyCenter.html" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">shield_lock</span>
+            <span>Privacy Center</span>
+          </a>
+          <a href="../security-center/SecurityCenter.html" class="flex items-center justify-between gap-2 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">verified_user</span>
+              <span>Security Center</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded-full bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container font-label text-label-sm tabular-nums">1</span>
+          </a>
+          <a href="#model-analytics" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">analytics</span>
+            <span>Model Analytics</span>
+          </a>
+          <a href="#clinical-consensus" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">clinical_notes</span>
+            <span>Clinical Consensus</span>
+          </a>
+          <a href="#model-governance" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">history_edu</span>
+            <span>Model Governance</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+
+        <div class="p-3 rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-1.5">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[16px] text-healthcare-teal" aria-hidden="true">lock</span>
+            <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">Zero Raw Records Shared</span>
+          </div>
+          <p class="text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Simulated federation environment. Connect live hospital APIs in Settings.
+          </p>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 min-w-0 p-gutter-lg max-w-[1440px] mx-auto w-full flex flex-col gap-section">
+
+        <!-- Heading -->
+        <section class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">
+              Privacy Center
+            </h1>
+            <p class="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+              Differential privacy accounting, secure aggregation verification, and privacy-utility trade-offs (Demo Data).
+            </p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-light-info-container dark:bg-dark-info-container text-light-on-info-container dark:text-dark-on-info-container font-label text-label-sm shrink-0">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">info</span>
+            Simulation Mode · Backend attestation pending
+          </span>
+        </section>
+
+        <!-- Four Differential Privacy Parameter Cards -->
+        <section aria-label="Differential privacy parameters" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+          <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-5 shadow-sm flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <h2 class="font-title text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Epsilon (ε) Spent</h2>
+              <span class="px-2 py-0.5 rounded-full bg-light-info-container dark:bg-dark-info-container text-light-on-info-container dark:text-dark-on-info-container font-label text-label-sm">Configured</span>
+            </div>
+            <p class="font-display text-display-lg font-mono tabular-nums text-light-on-surface dark:text-dark-on-surface">1.42 / 3.00</p>
+            <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">1.58 ε remaining before auto-halt</p>
+          </article>
+
+          <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-5 shadow-sm flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <h2 class="font-title text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Delta (δ)</h2>
+              <span class="px-2 py-0.5 rounded-full bg-light-info-container dark:bg-dark-info-container text-light-on-info-container dark:text-dark-on-info-container font-label text-label-sm">Configured</span>
+            </div>
+            <p class="font-display text-display-lg font-mono tabular-nums text-light-on-surface dark:text-dark-on-surface">1e-5</p>
+            <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Strict bound (&lt; 1 / N_records)</p>
+          </article>
+
+          <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-5 shadow-sm flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <h2 class="font-title text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Noise Multiplier (σ)</h2>
+              <span class="px-2 py-0.5 rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-sm">Active</span>
+            </div>
+            <p class="font-display text-display-lg font-mono tabular-nums text-light-on-surface dark:text-dark-on-surface">1.15</p>
+            <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Gaussian mechanism per client step</p>
+          </article>
+
+          <article class="h-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-5 shadow-sm flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <h2 class="font-title text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Clipping Norm (L2)</h2>
+              <span class="px-2 py-0.5 rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-sm">Active</span>
+            </div>
+            <p class="font-display text-display-lg font-mono tabular-nums text-light-on-surface dark:text-dark-on-surface">1.00</p>
+            <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Bounds per-patient gradient influence</p>
+          </article>
+        </section>
+
+        <!-- Protection Verification Matrix & Privacy-Utility Chart -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
+          <!-- Protection Verification Status (5 cols) -->
+          <article class="xl:col-span-5 bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-6 shadow-sm flex flex-col gap-4">
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Protection Verification Status</h2>
+              <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Explicit distinction between Configured, Active, Completed, and Unverified safeguards.
+              </p>
+            </div>
+            <ul class="flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+              <li class="py-3 flex items-center justify-between gap-3">
+                <div>
+                  <p class="font-title text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">Secure Aggregation (SecAgg+)</p>
+                  <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Minimum quorum: 3 of 4 hospitals</p>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-sm">
+                  <span class="material-symbols-outlined text-[13px]" aria-hidden="true">check_circle</span>
+                  Active (4/4)
+                </span>
+              </li>
+              <li class="py-3 flex items-center justify-between gap-3">
+                <div>
+                  <p class="font-title text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">mTLS Protected Communication</p>
+                  <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">TLS 1.3 mutual certificates</p>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-sm">
+                  <span class="material-symbols-outlined text-[13px]" aria-hidden="true">check_circle</span>
+                  Active
+                </span>
+              </li>
+              <li class="py-3 flex items-center justify-between gap-3">
+                <div>
+                  <p class="font-title text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">DP-SGD Privacy Accounting</p>
+                  <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Rényi DP moments accountant</p>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-info-container dark:bg-dark-info-container text-light-on-info-container dark:text-dark-on-info-container font-label text-label-sm">
+                  <span class="material-symbols-outlined text-[13px]" aria-hidden="true">tune</span>
+                  Configured
+                </span>
+              </li>
+              <li class="py-3 flex items-center justify-between gap-3">
+                <div>
+                  <p class="font-title text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">Hardware TEE Attestation</p>
+                  <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Awaiting live hospital enclave handshake</p>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container font-label text-label-sm">
+                  <span class="material-symbols-outlined text-[13px]" aria-hidden="true">warning</span>
+                  Unverified
+                </span>
+              </li>
+            </ul>
+          </article>
+
+          <!-- Privacy-Utility Trade-off Chart (7 cols) -->
+          <article class="xl:col-span-7 bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-6 shadow-sm flex flex-col justify-between gap-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Privacy–Utility Trade-off Curve</h2>
+                <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Model ROC-AUC across epsilon budgets (Demo Data)</p>
+              </div>
+              <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">Current: ε = 1.42 → 0.918 AUC</span>
+            </div>
+
+            <svg viewBox="0 0 600 200" class="w-full h-48" role="img" aria-label="Curve showing model ROC-AUC rising from 0.81 at epsilon 0.5 to 0.918 at epsilon 1.42 and plateauing near 0.93 at epsilon 3.0.">
+              <g stroke="currentColor" class="text-light-outline-variant dark:text-dark-outline-variant" stroke-dasharray="3 3" opacity="0.6">
+                <line x1="48" y1="24" x2="576" y2="24"/>
+                <line x1="48" y1="74" x2="576" y2="74"/>
+                <line x1="48" y1="124" x2="576" y2="124"/>
+                <line x1="48" y1="164" x2="576" y2="164"/>
+              </g>
+              <g class="fill-light-on-surface-variant dark:fill-dark-on-surface-variant font-mono" font-size="11">
+                <text x="8" y="28">0.95</text>
+                <text x="8" y="78">0.90</text>
+                <text x="8" y="128">0.85</text>
+                <text x="8" y="168">0.80</text>
+                <text x="48" y="188">ε=0.5</text>
+                <text x="200" y="188">ε=1.42 (Now)</text>
+                <text x="380" y="188">ε=2.2</text>
+                <text x="536" y="188">ε=3.0</text>
+              </g>
+              <path d="M56,154 Q140,86 225,58 T568,36" fill="none" stroke="#0F8B83" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="225" y1="24" x2="225" y2="164" stroke="#0A66C2" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <circle cx="225" cy="58" r="5" fill="#0F8B83" stroke="#FFFFFF" stroke-width="2"/>
+            </svg>
+
+            <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant bg-light-surface-container-low dark:bg-dark-surface-container-low px-3.5 py-2.5 rounded border border-light-outline-variant dark:border-dark-outline-variant">
+              <strong class="text-light-on-surface dark:text-dark-on-surface font-medium">Summary:</strong> At ε = 1.42, the model retains 98.7% of non-private utility while maintaining strong mathematical privacy guarantees.
+            </p>
+          </article>
+        </section>
+
+        <!-- Per-Hospital Privacy Expenditure Table -->
+        <article class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-lg shadow-sm overflow-hidden">
+          <div class="px-6 py-4 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between">
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Privacy Expenditure per Hospital</h2>
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Configured Cap: ε = 3.00</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+                  <th scope="col" class="px-6 py-3 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Institution</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">ε Spent</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">Remaining Budget</th>
+                  <th scope="col" class="px-6 py-3 font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Accounting Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                <tr>
+                  <td class="px-6 py-3.5 font-medium text-body-md">Mercy General Medical Center</td>
+                  <td class="px-4 py-3.5 text-right font-mono text-mono-sm tabular-nums">1.42</td>
+                  <td class="px-4 py-3.5 text-right font-mono text-mono-sm tabular-nums">1.58 (52.7%)</td>
+                  <td class="px-6 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-sm">Within Cap</span></td>
+                </tr>
+                <tr>
+                  <td class="px-6 py-3.5 font-medium text-body-md">Pacific Crest University Hospital</td>
+                  <td class="px-4 py-3.5 text-right font-mono text-mono-sm tabular-nums">1.38</td>
+                  <td class="px-4 py-3.5 text-right font-mono text-mono-sm tabular-nums">1.62 (54.0%)</td>
+                  <td class="px-6 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-sm">Within Cap</span></td>
+                </tr>
+                <tr>
+                  <td class="px-6 py-3.5 font-medium text-body-md">St. Jude Regional Heart Institute</td>
+                  <td class="px-4 py-3.5 text-right font-mono text-mono-sm tabular-nums">1.45</td>
+                  <td class="px-4 py-3.5 text-right font-mono text-mono-sm tabular-nums">1.55 (51.7%)</td>
+                  <td class="px-6 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-sm">Within Cap</span></td>
+                </tr>
+                <tr>
+                  <td class="px-6 py-3.5 font-medium text-body-md">Northstar Clinical Research Center</td>
+                  <td class="px-4 py-3.5 text-right font-mono text-mono-sm tabular-nums">1.41</td>
+                  <td class="px-4 py-3.5 text-right font-mono text-mono-sm tabular-nums">1.59 (53.0%)</td>
+                  <td class="px-6 py-3.5"><span class="px-2.5 py-0.5 rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-sm">Within Cap</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const themeBtn = document.getElementById('theme-toggle');
+      const themeIcon = document.getElementById('theme-icon');
+      const sidebarToggle = document.getElementById('sidebar-toggle');
+      const sidebar = document.getElementById('app-sidebar');
+
+      function syncThemeIcon() {
+        const isDark = document.documentElement.classList.contains('dark');
+        if (themeIcon) themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+      }
+      syncThemeIcon();
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          document.documentElement.classList.toggle('dark');
+          const isDark = document.documentElement.classList.contains('dark');
+          try { localStorage.setItem('medfederate-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+          syncThemeIcon();
+        });
+      }
+
+      if (sidebarToggle && sidebar) {
+        sidebarToggle.addEventListener('click', function () {
+          const isHidden = sidebar.classList.contains('hidden');
+          sidebar.classList.toggle('hidden', !isHidden);
+          sidebar.classList.toggle('flex', isHidden);
+          sidebarToggle.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

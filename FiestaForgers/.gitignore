@@ -8,3 +8,4 @@ results/*.log
 .venv*/
 results/flower_logs/
 results/node_logs/
+.claude/
