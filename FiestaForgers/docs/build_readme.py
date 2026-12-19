@@ -275,7 +275,12 @@ uvicorn api.main:app                            # API, docs at http://localhost:
 python experiments/run_distributed_local.py     # 4 hospital processes over HTTP + coordinator
 docker compose up --build                       # one container per hospital + coordinator + API + dashboard
 python docs/build_readme.py                     # regenerate this README from results/
+python web/build_data.py && python web/bundle.py # interactive website -> web/dist/medfederate.html
 ```
+**Interactive website** (`web/`): a live federation lab that trains in the browser (JavaScript port of `medfed`:
+same model, DP-SGD + RDP accountant, aggregators, trust engine, attacks) plus every result above, read from
+`web/data.json` (built from `results/`). Open `web/dist/medfederate.html` directly, or serve the folder:
+`python -m http.server --directory web`.
 **Flower / Opacus port** (needs PyTorch; kept in its own environment):
 ```bash
 py -3.12 -m venv .venv-flower
@@ -356,6 +361,7 @@ experiments/   run_all.py (E1-E11), coordinator.py, run_distributed_local.py, sm
 api/           FastAPI backend          dashboard/  Streamlit app
 flower_port/   Flower + Opacus + PyTorch port      tests/  pytest suite
 docs/          build_readme.py (this README)       results/  pre-computed results
+web/           interactive website: sim.js (JS port), app.js, build_data.py, bundle.py
 ```
 """
 
