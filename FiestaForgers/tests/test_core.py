@@ -148,9 +148,10 @@ def test_trust_engine_flags_poisoner(net, model):
 
 
 def test_trust_signals_compliance_rejects_nonfinite():
-    U = np.ones((3, 5)); U[2, 0] = np.nan
-    C, _, _ = TrustEngine.signals(U)
-    assert C.tolist() == [1.0, 1.0, 0.0]
+    U = np.random.default_rng(0).normal(size=(3, 5)); U[2, 0] = np.nan   # distinct rows: no duplicates
+    for version in ("v1", "v2"):
+        C, _, _ = TrustEngine(version=version).signals(U)
+        assert C.tolist() == [1.0, 1.0, 0.0]
 
 
 # ------------------------------------------------------------ attacks / MIA

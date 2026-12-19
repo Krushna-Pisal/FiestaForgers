@@ -5,3 +5,6 @@ results/*.tmp
 .DS_Store
 results/*.log
 .pytest_cache/
+.venv*/
+results/flower_logs/
+results/node_logs/

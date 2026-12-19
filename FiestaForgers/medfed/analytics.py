@@ -223,3 +223,36 @@ def consensus_report(hospitals, model, theta_fed, theta_local: dict, thr_fed: fl
                         "any_population_disadvantaged": bool(disadvantaged),
                         "suitable_for_further_evaluation": verdict == "suitable_for_further_evaluation"},
             "disclaimer": DISCLAIMER}
+
+
+# ------------------------------------------------------------- calibration
+CAL_BINS = 10
+
+
+def reliability_counts(p, y, bins: int = CAL_BINS) -> dict:
+    """What a hospital shares for calibration: per probability bin, the count,
+    the sum of predicted risk and the number of positives. No rows."""
+    idx = np.clip((np.asarray(p) * bins).astype(int), 0, bins - 1)
+    return {"n": np.bincount(idx, minlength=bins).astype(float),
+            "sum_p": np.bincount(idx, weights=p, minlength=bins),
+            "sum_y": np.bincount(idx, weights=y, minlength=bins)}
+
+
+def federated_calibration(hospitals, prob_fn, bins: int = CAL_BINS) -> dict:
+    """Pooled reliability diagram + ECE from per-hospital bin sums.
+    prob_fn(h) -> predicted risk on that hospital's private test set."""
+    tot = {"n": np.zeros(bins), "sum_p": np.zeros(bins), "sum_y": np.zeros(bins)}
+    per = {}
+    for h in hospitals:
+        c = reliability_counts(prob_fn(h), h.y_test, bins)
+        for k in tot:
+            tot[k] += c[k]
+        m = c["n"] > 0
+        per[h.name] = float((c["n"][m] / c["n"].sum() * np.abs(c["sum_p"][m] / c["n"][m]
+                                                                 - c["sum_y"][m] / c["n"][m])).sum())
+    m = tot["n"] > 0
+    mean_p = np.where(m, tot["sum_p"] / np.maximum(tot["n"], 1), np.nan)
+    frac_pos = np.where(m, tot["sum_y"] / np.maximum(tot["n"], 1), np.nan)
+    ece_val = float((tot["n"][m] / tot["n"].sum() * np.abs(mean_p[m] - frac_pos[m])).sum())
+    return {"bins": bins, "n": tot["n"].tolist(), "mean_predicted": mean_p.tolist(),
+            "observed_rate": frac_pos.tolist(), "ece": ece_val, "ece_per_hospital": per}

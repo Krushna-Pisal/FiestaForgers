@@ -1,0 +1,246 @@
+{
+ "nodes": {
+  "http://127.0.0.1:8101": {
+   "hospital_id": 0,
+   "name": "CityCare",
+   "n_train": 1080,
+   "n_params": 449
+  },
+  "http://127.0.0.1:8102": {
+   "hospital_id": 1,
+   "name": "RuralHealth",
+   "n_train": 540,
+   "n_params": 449
+  },
+  "http://127.0.0.1:8103": {
+   "hospital_id": 2,
+   "name": "HeartFirst",
+   "n_train": 720,
+   "n_params": 449
+  },
+  "http://127.0.0.1:8104": {
+   "hospital_id": 3,
+   "name": "MediPlus",
+   "n_train": 900,
+   "n_params": 449
+  }
+ },
+ "rounds": 10,
+ "aggregator": "trust",
+ "dp_sigma": null,
+ "threshold": 0.24,
+ "federated_holdout": {
+  "acc": 0.7574074074074074,
+  "precision": 0.6130742049469965,
+  "recall": 0.8897435897435897,
+  "sensitivity": 0.8897435897435897,
+  "specificity": 0.6826086956521739,
+  "f1": 0.7259414225941424,
+  "tp": 347,
+  "fp": 219,
+  "tn": 471,
+  "fn": 43,
+  "n": 1080,
+  "auc_binned": 0.8843998513563731
+ },
+ "test_loss": 0.4068806365900861,
+ "history": [
+  {
+   "round": 1,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "actions": {
+    "0": "accept",
+    "1": "accept",
+    "2": "accept",
+    "3": "accept"
+   },
+   "seconds": 0.05622291564941406
+  },
+  {
+   "round": 2,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "actions": {
+    "0": "accept",
+    "1": "accept",
+    "2": "accept",
+    "3": "accept"
+   },
+   "seconds": 0.03309226036071777
+  },
+  {
+   "round": 3,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "actions": {
+    "0": "accept",
+    "1": "accept",
+    "2": "accept",
+    "3": "downweight"
+   },
+   "seconds": 0.027268648147583008
+  },
+  {
+   "round": 4,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "actions": {
+    "0": "accept",
+    "1": "accept",
+    "2": "accept",
+    "3": "downweight"
+   },
+   "seconds": 0.028946638107299805
+  },
+  {
+   "round": 5,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "actions": {
+    "0": "accept",
+    "1": "accept",
+    "2": "accept",
+    "3": "accept"
+   },
+   "seconds": 0.026949405670166016
+  },
+  {
+   "round": 6,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "actions": {
+    "0": "accept",
+    "1": "accept",
+    "2": "accept",
+    "3": "accept"
+   },
+   "seconds": 0.027794599533081055
+  },
+  {
+   "round": 7,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "actions": {
+    "0": "accept",
+    "1": "accept",
+    "2": "accept",
+    "3": "accept"
+   },
+   "seconds": 0.027128934860229492
+  },
+  {
+   "round": 8,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "actions": {
+    "0": "accept",
+    "1": "accept",
+    "2": "accept",
+    "3": "accept"
+   },
+   "seconds": 0.026894092559814453
+  },
+  {
+   "round": 9,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "actions": {
+    "0": "accept",
+    "1": "accept",
+    "2": "accept",
+    "3": "downweight"
+   },
+   "seconds": 0.026609182357788086
+  },
+  {
+   "round": 10,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "actions": {
+    "0": "accept",
+    "1": "accept",
+    "2": "accept",
+    "3": "accept"
+   },
+   "seconds": 0.02681255340576172
+  }
+ ],
+ "events": [],
+ "bytes_over_http": 774530,
+ "ledgers": {
+  "http://127.0.0.1:8101": {
+   "hospital": 0,
+   "epsilon": 0.0,
+   "limit": null,
+   "remaining": null,
+   "state": "ok",
+   "steps": 0
+  },
+  "http://127.0.0.1:8102": {
+   "hospital": 1,
+   "epsilon": 0.0,
+   "limit": null,
+   "remaining": null,
+   "state": "ok",
+   "steps": 0
+  },
+  "http://127.0.0.1:8103": {
+   "hospital": 2,
+   "epsilon": 0.0,
+   "limit": null,
+   "remaining": null,
+   "state": "ok",
+   "steps": 0
+  },
+  "http://127.0.0.1:8104": {
+   "hospital": 3,
+   "epsilon": 0.0,
+   "limit": null,
+   "remaining": null,
+   "state": "ok",
+   "steps": 0
+  }
+ },
+ "theta_sha_prefix": "d120a567506f79fe"
+}

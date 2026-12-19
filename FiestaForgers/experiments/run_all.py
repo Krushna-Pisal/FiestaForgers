@@ -24,14 +24,17 @@ sys.path.insert(0, ROOT)
 
 from medfed import __version__  # noqa: E402
 from medfed.analytics import (DISCLAIMER, consensus_report, drift_level, drift_report,  # noqa: E402
-                              federated_holdout, federated_importance, federated_threshold,
+                              federated_calibration, federated_holdout, federated_importance,
+                              federated_threshold,
                               metrics_at)
 from medfed.attacks import AttackSpec, membership_inference  # noqa: E402
 from medfed.data import make_common_test, make_network  # noqa: E402
-from medfed.fl import ClientConfig, local_train, run_federation, train_local_only  # noqa: E402
+from medfed.fl import (ClientConfig, RepresentationSelector, local_train, run_federation,  # noqa: E402
+                       train_local_only)
 from medfed.governance import ModelRegistry, build_passport, verify_passport  # noqa: E402
 from medfed.model import MLP  # noqa: E402
 from medfed.privacy import DPConfig, PrivacyLedger, recommend  # noqa: E402
+from medfed.trust import TrustEngine  # noqa: E402
 
 RESULTS = os.environ.get("MEDFED_RESULTS_DIR") or os.path.join(ROOT, "results")
 ATTACKER = 3            # MediPlus plays the compromised hospital in E4/E9
@@ -269,7 +272,8 @@ DEFENSES = {
     "median": dict(aggregator="median"),
     "trimmed_mean": dict(aggregator="trimmed_mean"),
     "clip_fedavg": dict(aggregator="clip_fedavg"),
-    "trust": dict(aggregator="trust"),
+    "trust": dict(aggregator="trust"),                       # trust engine v2 (default)
+    "trust_v1": dict(aggregator="trust", trust_version="v1"),  # original engine, for comparison
     "guard": dict(aggregator="fedavg", guard=True),
     "secure_agg": dict(aggregator="fedavg", secure=True),
 }
@@ -309,11 +313,14 @@ def e4_attack_matrix(cfg):
             aucs, f1s, rb, det = [], [], [], []
             for seed in cfg.seeds:
                 hs = make_network(4, seed); common = make_common_test(seed)
-                r = run_federation(hs, model, R, cc, attack=spec, seed=seed, **kw)
+                kw2 = dict(kw)
+                if "trust_version" in kw2:
+                    kw2["trust"] = TrustEngine(version=kw2.pop("trust_version"))
+                r = run_federation(hs, model, R, cc, attack=spec, seed=seed, **kw2)
                 m = common_eval(model, r["theta"], common)
                 aucs.append(m["auc"]); f1s.append(m["f1"])
                 rb.append(sum(e["event"] == "guard_rollback" for e in r["events"]))
-                if d_name == "trust":
+                if d_name.startswith("trust"):
                     d = detection_stats(r["history"], a_name)
                     d["final_scores"] = {int(k): v["score"] for k, v in r["trust"].history[-1].items()}
                     d["final_actions"] = {int(k): v["action"] for k, v in r["trust"].history[-1].items()}
@@ -323,7 +330,7 @@ def e4_attack_matrix(cfg):
                 cell["detection_rate"] = ms([d["detection_rate"] for d in det])
                 cell["false_positive_rate"] = ms([d["false_positive_rate"] for d in det])
                 cell["honest_downweight_rate"] = ms([d["honest_downweight_rate"] for d in det])
-                trust_detail[a_name] = det
+                trust_detail.setdefault(d_name, {})[a_name] = det
             cells.setdefault(a_name, {})[d_name] = cell
         print(f"  {a_name:10s} " + " ".join(f"{d}={cells[a_name][d]['auc']['mean']:.3f}" for d in DEFENSES))
     hs0 = make_network(4, 0)
@@ -332,10 +339,50 @@ def e4_attack_matrix(cfg):
                         f"{ATTACKER} ({hs0[ATTACKER].name}); sybil = 2 fake clients pushing -3x the honest "
                         "mean; dropout = hospitals 1,2 drop with p=0.5 (unreliable, not malicious). "
                         "Trust detection counts 'flag'/'quarantine' per (round, client). Secure aggregation "
-                        "hides individual updates, so no per-client defense can run under it."),
+                        "hides individual updates, so no per-client defense can run under it. 'trust' = engine "
+                        "v2 (relative consistency, geometric combination, duplicate-update check); 'trust_v1' = "
+                        "the original engine."),
         "attacks": {k: vars(v) for k, v in ATTACKS.items()}, "defenses": list(DEFENSES),
         "hospitals": {h.hid: h.name for h in hs0}, "config": {"rounds": R, "seeds": cfg.seeds},
         "matrix": cells, "trust_detail": trust_detail})
+
+
+# ------------------------------------------------------------------- E4b
+def e4b_trust_holdout(cfg):
+    """v2 was designed after looking at E4 seeds 0-2, so evaluate it on seeds it
+    never saw and on subtler attacks it was not tuned for."""
+    print("E4b trust engine v1 vs v2 on held-out seeds / unseen attacks")
+    model, cc, R = MLP(), ClientConfig(), cfg.rounds
+    seeds = [s + 100 for s in cfg.seeds]
+    cases = {"none": AttackSpec("none"),
+             "poison_x5": AttackSpec("poison", (ATTACKER,), 5.0),
+             "poison_x2 (subtle)": AttackSpec("poison", (ATTACKER,), 2.0),
+             "noise_x2 (subtle)": AttackSpec("noise", (ATTACKER,), 2.0),
+             "labelflip": AttackSpec("labelflip", (ATTACKER,)),
+             "sybil_x3": AttackSpec("sybil", (), 3.0, n_sybil=3),
+             "poison_x2 by RuralHealth": AttackSpec("poison", (1,), 2.0),
+             "dropout": AttackSpec("dropout", (1, 2), p_drop=0.5)}
+    rows = []
+    for name, spec in cases.items():
+        for version in ("v1", "v2"):
+            det, aucs = [], []
+            for seed in seeds:
+                hs = make_network(4, seed); common = make_common_test(seed)
+                r = run_federation(hs, model, R, cc, aggregator="trust", attack=spec, seed=seed,
+                                   trust=TrustEngine(version=version))
+                det.append(detection_stats(r["history"], spec.kind))
+                aucs.append(common_eval(model, r["theta"], common)["auc"])
+            rows.append({"attack": name, "version": version, "auc": ms(aucs),
+                         **{k: ms([d[k] for d in det]) if det[0][k] is not None else None
+                            for k in ("detection_rate", "false_positive_rate", "honest_downweight_rate")}})
+            dr = rows[-1]["detection_rate"]
+            det_s = "n/a" if dr is None else f"{dr['mean']:.2f}"
+            print(f"  {name:26s} {version}: det={det_s} honest_dw={rows[-1]['honest_downweight_rate']['mean']:.2f}")
+    save("e4b_trust_holdout", {
+        "description": ("Trust engine v2 was designed after inspecting E4 (seeds 0-2). Here both versions run on "
+                        f"held-out seeds {seeds} and on attacks not used during design (2x poison/noise, 3 sybils, "
+                        "a poisoning RuralHealth). Detection = flag/quarantine per (round, client)."),
+        "seeds": seeds, "rounds": R, "rows": rows})
 
 
 # -------------------------------------------------------------------- E5
@@ -522,6 +569,76 @@ def e9_governance(cfg):
         "verification": {"genuine": ok, "tampered_metrics": bad_sig, "modified_weights": bad_art}})
 
 
+# ------------------------------------------------------------------- E10
+def e10_calibration(cfg):
+    print("E10 calibration (federated reliability diagram)")
+    model, cc, R = MLP(), ClientConfig(), cfg.rounds
+    out = {}
+    for seed in cfg.seeds:
+        hs = make_network(4, seed)
+        loc = {h.hid: train_local_only(h, model, R, cc, seed) for h in hs}
+        fa = run_federation(hs, model, R, cc, seed=seed)["theta"]
+        dp = run_federation(hs, model, R, cc, dp=DPConfig(1.5), seed=seed)["theta"]
+        pers = {h.hid: fine_tune(model, fa, h, 1, cc, seed) for h in hs}
+        fns = {"local_only": lambda h: model.predict_proba(loc[h.hid], h.X_test),
+               "fedavg": lambda h: model.predict_proba(fa, h.X_test),
+               "dp_sigma_1.5": lambda h: model.predict_proba(dp, h.X_test),
+               "personalized": lambda h: model.predict_proba(pers[h.hid], h.X_test)}
+        for k, fn in fns.items():
+            out.setdefault(k, []).append(federated_calibration(hs, fn))
+    summary = {k: {"ece": ms([x["ece"] for x in v]),
+                   "mean_predicted": np.nanmean([x["mean_predicted"] for x in v], axis=0).tolist(),
+                   "observed_rate": np.nanmean([x["observed_rate"] for x in v], axis=0).tolist(),
+                   "n": np.sum([x["n"] for x in v], axis=0).tolist(),
+                   "ece_per_hospital": {h: ms([x["ece_per_hospital"][h] for x in v]) for h in v[0]["ece_per_hospital"]}}
+               for k, v in out.items()}
+    for k, v in summary.items():
+        print(f"  {k}: ECE {v['ece']['mean']:.3f}")
+    save("e10_calibration", {
+        "description": ("Reliability diagram pooled from per-hospital bin sums (count, sum of predicted risk, "
+                        "positives) on private test sets - no rows shared. ECE = expected calibration error "
+                        "(lower is better). Each hospital is scored with the model it would actually use."),
+        "bins": out["fedavg"][0]["bins"], "summary": summary, "per_seed": out})
+
+
+# ------------------------------------------------------------------- E11
+def e11_client_selection(cfg):
+    print("E11 client selection: representation-aware vs random")
+    model, cc = MLP(), ClientConfig()
+    N, K, R = cfg.sel_hospitals, cfg.sel_k, cfg.sel_rounds
+    res = {"random": [], "representation": []}
+    for seed in cfg.seeds:
+        hs = make_network(N, seed); common = make_common_test(seed)
+        probe = RepresentationSelector(hs, seed=seed)       # only used to MEASURE cohort representativeness
+        for mode in res:
+            sel = RepresentationSelector(hs, seed=seed) if mode == "representation" else None
+            r = run_federation(hs, model, R, cc, select_k=K, selector=sel, seed=seed,
+                               eval_set=(common[1], common[2]))
+            parts = [h["participants"] for h in r["history"] if not h.get("skipped")]
+            counts = np.bincount(np.concatenate(parts), minlength=N)
+            own = [metrics_at(model.predict_proba(r["theta"], h.X_test), h.y_test)["auc"] for h in hs]
+            res[mode].append({"seed": seed, "auc": common_eval(model, r["theta"], common)["auc"],
+                              "worst_hospital_auc": float(min(own)), "mean_hospital_auc": float(np.mean(own)),
+                              "cohort_js": [probe.divergence(p) for p in parts],
+                              "participation_counts": counts.tolist(),
+                              "auc_curve": [h["auc"] for h in r["history"] if not h.get("skipped")]})
+    summary = {m: {"auc": ms([x["auc"] for x in v]), "worst_hospital_auc": ms([x["worst_hospital_auc"] for x in v]),
+                   "mean_cohort_js": ms([float(np.mean(x["cohort_js"])) for x in v]),
+                   "participation_min_max": [int(min(min(x["participation_counts"]) for x in v)),
+                                             int(max(max(x["participation_counts"]) for x in v))],
+                   "auc_curve": np.mean([x["auc_curve"] for x in v], axis=0).tolist()}
+               for m, v in res.items()}
+    for m, v in summary.items():
+        print(f"  {m}: auc {v['auc']['mean']:.3f} worst-hospital {v['worst_hospital_auc']['mean']:.3f} "
+              f"cohort JS {v['mean_cohort_js']['mean']:.4f}")
+    save("e11_client_selection", {
+        "description": (f"{N} hospitals, {K} selected per round, {R} rounds. Representation-aware selection uses "
+                        "only noisy enrolment histograms (age, outcome mix) and a staleness term; random is the "
+                        "baseline. cohort JS = divergence of the selected cohort from the whole network "
+                        "(lower = more representative)."),
+        "config": {"hospitals": N, "k": K, "rounds": R, "seeds": cfg.seeds}, "summary": summary, "per_seed": res})
+
+
 # -------------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
@@ -534,11 +651,13 @@ def main():
         sigmas=[0.5, 0.8, 1.1, 1.5, 2.0, 3.0], dp_rounds=[10, 20], eps_targets=[1, 3, 5, 8, 10],
         mia_scale=0.15, mia_epochs=10, mia_rounds=30, mia_sigmas=[1.1, 2.0],
         scales=[2, 4, 8, 16], scale_rounds=10,
-        ledger_limit=10.0, ledger_sigma=1.5, ledger_rounds=24)
+        ledger_limit=10.0, ledger_sigma=1.5, ledger_rounds=24,
+        sel_hospitals=16, sel_k=4, sel_rounds=30)
     if a.quick:
         cfg.seeds = [0]; cfg.rounds = 6; cfg.sigmas = [1.1, 3.0]; cfg.dp_rounds = [5]
         cfg.mia_rounds = 6; cfg.mia_sigmas = [1.1]; cfg.scales = [2, 4]; cfg.scale_rounds = 3
         cfg.ledger_rounds = 8; cfg.ledger_limit = 4.0
+        cfg.sel_hospitals = 8; cfg.sel_rounds = 4
     only = {s.upper() for s in a.only} if a.only else None
     want = lambda k: only is None or k in only  # noqa: E731
     t0 = time.time()
@@ -553,6 +672,7 @@ def main():
     run("E2", e2_privacy_utility, cfg)
     run("E3", e3_membership_inference, cfg)
     run("E4", e4_attack_matrix, cfg)
+    run("E4B", e4b_trust_holdout, cfg)
     if want("E5"):
         if curves is None:
             curves = {}
@@ -561,6 +681,8 @@ def main():
     run("E7", e7_analytics, cfg)
     run("E8", e8_ledger, cfg)
     run("E9", e9_governance, cfg)
+    run("E10", e10_calibration, cfg)
+    run("E11", e11_client_selection, cfg)
 
     manifest_path = os.path.join(RESULTS, "manifest.json")
     manifest = {}

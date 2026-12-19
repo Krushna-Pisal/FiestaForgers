@@ -27,19 +27,22 @@ If you have a normal dev machine, a good upgrade is: Flower for transport + Opac
 - Detection can produce false positives/negatives; trust score is not a verdict.
 
 ## Layout
-medfed/{data,model,fl,privacy,trust,attacks,analytics,governance}.py  core library
-experiments/   run_all.py (E1-E9, --quick, --only, MEDFED_RESULTS_DIR) -> results/*.json; smoke.py
+medfed/{data,model,fl,privacy,trust,attacks,analytics,governance,node}.py  core library (node = hospital HTTP service)
+experiments/   run_all.py (E1-E11 + E4b, --quick, --only, MEDFED_RESULTS_DIR) -> results/*.json; coordinator.py +
+               run_distributed_local.py (HTTP nodes); smoke.py
+flower_port/   Flower + Opacus + PyTorch port (own venv: .venv-flower, Python 3.12); reuses medfed trust/aggregation
+Dockerfile, docker-compose.yml  one container per hospital on an internal network + coordinator + API + dashboard
 api/           FastAPI: /results, /run/attack, /ledger, /ledger/project, /passport, /passport/verify
 dashboard/     Streamlit app.py (6 pages + live Attack Lab), reads results/*.json
 tests/         pytest: core, run_all --quick, API, dashboard AppTest (all pages)
-docs/          README, assumptions, limitations (TODO)
+docs/          build_readme.py renders README.md from results/*.json (never hand-edit README numbers)
 
 ## Status at hand-off
 DONE + smoke-tested (experiments/smoke.py): data, model, FedAvg/FedProx, DP-SGD + ledger, secure-agg sim (matches plain FedAvg to ~1e-4), robust aggregators, trust engine, attacks.
 Smoke numbers (seed 0, 20 rounds, common test set): local-only AUC 0.866-0.884; FedAvg AUC 0.887 / F1 0.749; FedProx AUC 0.888;
 DP(sigma=1.1) AUC 0.888, eps 12-18; poison attack: FedAvg AUC **0.375**, median/trimmed/clip/trust all ~**0.885**; trust engine flagged attacker (score 0.38) while RuralHealth/CityCare sat at 'downweight' (0.65) = a visible false-positive-ish effect to analyse.
 
-## TODO (in order)  - items 1-4 DONE (see "Findings from the full run" below)
+## TODO (in order)  - ALL DONE (items 1-6). Docker images not yet built here (Docker Desktop was not running).
 1. `experiments/run_all.py`, multi-seed (3+), writes results/*.json:
    - E1 local vs FedAvg vs FedProx vs centralized(reference only) vs personalized fine-tune
    - E2 privacy-utility sweep: sigma in {0.5,0.8,1.1,1.5,2,3}, epsilon vs AUC/F1; **auto-tuner** `recommend(eps_max)`
@@ -55,14 +58,18 @@ DP(sigma=1.1) AUC 0.888, eps 12-18; poison attack: FedAvg AUC **0.375**, median/
 
 ## Findings from the full run (seeds 0-2; numbers live in results/*.json, never copy them into UI)
 - Centralised reference over-trains at the fixed 20-round budget (it takes ~3x more SGD steps); E1 reports it early-stopped on pooled val loss AND at fixed budget.
-- Trust engine consistency signal V collapses to ~0 for ALL clients after ~3 rounds (non-IID clients pull in opposing directions once the global model converges). Detection then rests on P (norm) + EMA carry-over; this drives the high honest down-weight rate. Candidate fix (not built): relative/rank-based V, or cosine vs the cohort's own cosine spread.
-- Sybils (2 identical fake clients) are down-weighted + norm-clipped but almost never flagged (detection rate 0); defence still holds AUC.
+- Trust engine v1's consistency signal V collapses to ~0 for ALL clients after ~3 rounds (non-IID clients pull in opposing directions once the global model converges), so it down-weighted honest hospitals ~half the time and never flagged sybils.
+  FIXED as TrustEngine(version="v2", default): robust relative V, weighted GEOMETRIC mean of signals, narrower norm bell (0.6), duplicate-update check (sybils) zeroes C. v1 kept for comparison (E4 'trust_v1').
+  v2 was designed after looking at E4 seeds 0-2 -> E4b re-tests on held-out seeds 100+ and unseen attacks. Subtle 2x poison/noise still mostly evades both versions (clipping keeps damage small).
+- Representation-aware client selection (E11) makes cohorts far more representative (JS) but gives no AUC gain on this data.
+- Flower port: Opacus eps and medfed (dp-accounting) eps agree closely for the same q/sigma/steps - a nice independent check.
+- Gotchas: never pass subprocess.PIPE to Flower children without draining (deadlock after a few rounds) - use log files. Opacus must make_private ONCE per client.
 - Validation guard vs an attacker active from round 1 rejects every round -> model never learns (AUC stays near init). Guard only helps once a good model exists (E9).
 - DP barely costs AUC on this easy synthetic task; DP runs at 10 rounds can even edge out non-DP 20 rounds (noise as regulariser). Don't oversell.
 - Consensus verdict is NOT stable across seeds (E7) - present it as such.
-- Env gotcha: dp-accounting 0.7.0 pins typing-extensions~=4.9, which breaks pydantic/streamlit. Reinstall typing-extensions>=4.14.1 afterwards (works fine).
+- Env gotcha: dp-accounting 0.7.0 pins typing-extensions~=4.9 -> breaks pydantic/streamlit and makes pip backtrack for minutes. Hence requirements-dp.txt installed with --no-deps (its real deps are listed in requirements.txt).
 
 ## Rules for this codebase
 Never hardcode metrics or epsilon in UI/docs - every number comes from results/*.json. Keep hospital raw rows inside `Hospital`; coordinator code (`fl.py` server side) must only touch updates/aggregates.
-Run: `pip install -r requirements.txt && pip install -U "typing-extensions>=4.14.1"`, then `python experiments/run_all.py` (~4 min),
+Run: `pip install -r requirements.txt && pip install --no-deps -r requirements-dp.txt`, then `python experiments/run_all.py` (~4 min),
 `python -m pytest tests -q`, `streamlit run dashboard/app.py`, `uvicorn api.main:app`.

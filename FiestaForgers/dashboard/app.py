@@ -29,6 +29,7 @@ from medfed.fl import ClientConfig, run_federation  # noqa: E402
 from medfed.governance import verify_passport  # noqa: E402
 from medfed.model import MLP  # noqa: E402
 from medfed.privacy import recommend  # noqa: E402
+from medfed.trust import TrustEngine  # noqa: E402
 
 RESULTS = os.environ.get("MEDFED_RESULTS_DIR") or os.path.join(ROOT, "results")
 
@@ -194,6 +195,38 @@ def page_training():
     with st.expander("Table"):
         st.dataframe(od.style.format(precision=3), hide_index=True, use_container_width=True)
 
+    e10 = load("e10_calibration")
+    if e10:
+        st.subheader("Calibration (pooled reliability diagram)")
+        st.caption(e10["description"])
+        a, b = st.columns([3, 2])
+        fig = go.Figure()
+        fig.add_scatter(x=[0, 1], y=[0, 1], mode="lines", name="perfect calibration",
+                        line=dict(color="gray", dash="dot", width=2))
+        cal_color = {"fedavg": SLOT[0], "local_only": SLOT[3], "dp_sigma_1.5": SLOT[4], "personalized": SLOT[6]}
+        for k, v in e10["summary"].items():
+            fig.add_scatter(x=v["mean_predicted"], y=v["observed_rate"], mode="lines+markers", name=k,
+                            line=dict(color=cal_color.get(k), **LINE), marker=dict(size=8))
+        a.plotly_chart(style(fig, 380, "observed event rate", "mean predicted risk"), use_container_width=True)
+        b.dataframe(pd.DataFrame([{"model": k, "ECE": v["ece"]["mean"], "sd": v["ece"]["std"]}
+                                  for k, v in e10["summary"].items()]).style.format(precision=3),
+                    hide_index=True, use_container_width=True)
+        b.caption("ECE = expected calibration error, lower is better. Risk estimates only — not diagnoses.")
+
+    e11 = load("e11_client_selection")
+    if e11:
+        st.subheader("Client selection: representation-aware vs random")
+        st.caption(e11["description"])
+        sm = e11["summary"]
+        c = st.columns(len(sm))
+        for col, (k, v) in zip(c, sm.items()):
+            tile(col, f"{k} selection", f"AUC {v['auc']['mean']:.3f}",
+                 f"worst hospital AUC {v['worst_hospital_auc']['mean']:.3f} · cohort JS "
+                 f"{v['mean_cohort_js']['mean']:.4f} · each hospital picked {v['participation_min_max'][0]}–"
+                 f"{v['participation_min_max'][1]}x")
+        st.info("The selector does make each round's cohort far more representative (lower JS), but on this "
+                "synthetic task that does not translate into better accuracy — reported as measured.")
+
     st.subheader("Communication & scalability")
     cm = e6["communication"]
     c = st.columns(3)
@@ -304,19 +337,36 @@ def page_security():
                "the pooled validation loss worsens — it stops damage but, against an attacker active from round "
                "1, it also stops learning.")
 
-    st.subheader("Trust engine detection (flag/quarantine per round, per client)")
+    st.subheader("Trust engine detection: v1 (original) vs v2")
+    st.caption("Detection = attacker flagged/quarantined per (round, client). Honest down-weighted = the soft "
+               "false positive. v1's consistency signal fell to 0 for every hospital once the model converged "
+               "(non-IID hospitals pull in different directions), so it down-weighted honest hospitals about half "
+               "the time. v2 scores consistency relative to the cohort, combines signals geometrically and "
+               "rejects near-identical updates (sybils).")
     rows = []
     for a in atts:
-        t = e4["matrix"][a]["trust"]
-        rows.append({"attack": a, "detection rate": t["detection_rate"]["mean"],
-                     "false-positive rate": t["false_positive_rate"]["mean"],
-                     "honest clients down-weighted": t["honest_downweight_rate"]["mean"],
-                     "AUC": t["auc"]["mean"]})
+        for d, label in (("trust_v1", "v1"), ("trust", "v2")):
+            t = e4["matrix"][a].get(d)
+            if not t or "detection_rate" not in t:
+                continue
+            rows.append({"attack": a, "engine": label, "detection rate": t["detection_rate"]["mean"],
+                         "false-positive rate": t["false_positive_rate"]["mean"],
+                         "honest down-weighted": t["honest_downweight_rate"]["mean"], "AUC": t["auc"]["mean"]})
     st.dataframe(pd.DataFrame(rows).style.format(precision=2, na_rep="n/a (no attacker)"),
                  hide_index=True, use_container_width=True)
-    st.caption("Down-weighting of honest hospitals is the soft false-positive: legitimately different "
-               "populations (e.g. older rural patients) look unusual. Sybils that copy each other are mostly "
-               "down-weighted and norm-clipped rather than flagged. Scores are signals for human review.")
+    hb = load("e4b_trust_holdout")
+    if hb:
+        st.markdown("**Held-out check** — v2 was designed after looking at the results above, so it is re-tested "
+                    "on unseen seeds and attacks it was not tuned for:")
+        st.caption(hb["description"])
+        hrows = [{"attack": r["attack"], "engine": r["version"],
+                  "detection rate": r["detection_rate"]["mean"] if r["detection_rate"] else None,
+                  "honest down-weighted": r["honest_downweight_rate"]["mean"],
+                  "AUC": r["auc"]["mean"]} for r in hb["rows"]]
+        st.dataframe(pd.DataFrame(hrows).style.format(precision=2, na_rep="n/a (no attacker)"),
+                     hide_index=True, use_container_width=True)
+        st.caption("Subtle (2x) attacks largely evade both engines; norm clipping keeps their damage small. "
+                   "Scores are signals for human review, never proof of malice.")
 
     st.subheader("Membership inference (privacy attack)")
     st.caption(e3["description"])
@@ -337,7 +387,8 @@ def page_security():
     hs = make_network(4, 0)
     c = st.columns(4)
     attack = c[0].selectbox("Attack", ["poison", "noise", "labelflip", "freerider", "sybil", "dropout", "none"])
-    defense = c[1].selectbox("Defence", ["trust", "fedavg", "median", "trimmed_mean", "clip_fedavg", "guard", "secure_agg"])
+    defense = c[1].selectbox("Defence", ["trust", "trust_v1", "fedavg", "median", "trimmed_mean", "clip_fedavg",
+                                         "guard", "secure_agg"])
     attacker = c[2].selectbox("Compromised hospital", range(4), index=3, format_func=lambda i: hs[i].name)
     rounds = c[3].slider("Rounds", 4, 20, 10)
     if st.button("▶ Run federation now", type="primary"):
@@ -372,7 +423,8 @@ def live_attack(attack, defense, attacker, rounds):
     else:
         spec = AttackSpec(attack, (attacker,) if attack != "none" else (), 5.0)
     kw = {"guard": {"aggregator": "fedavg", "guard": True},
-          "secure_agg": {"aggregator": "fedavg", "secure": True}}.get(defense, {"aggregator": defense})
+          "secure_agg": {"aggregator": "fedavg", "secure": True},
+          "trust_v1": {"aggregator": "trust", "trust": TrustEngine(version="v1")}}.get(defense, {"aggregator": defense})
     r = run_federation(hs, model, rounds, cc, attack=spec, seed=0, eval_set=(Xc, yc), **kw)
     base = run_federation(hs, model, rounds, cc, seed=0, eval_set=(Xc, yc))
     hist = [h for h in r["history"] if not h.get("skipped")]
@@ -495,9 +547,46 @@ def page_governance():
     b.caption("HMAC is symmetric (prototype). Production would use asymmetric signatures held per institution.")
 
 
+def page_deployment():
+    st.title("Deployment: real processes, real transport")
+    st.write("The experiments above simulate the network in one process. These runs check the same code "
+             "with hospitals as **separate processes** that keep their rows to themselves.")
+    d = load("distributed_run")
+    st.subheader("HTTP hospital nodes (one container each with Docker)")
+    if d:
+        h = d["federated_holdout"]
+        c = st.columns(4)
+        tile(c[0], "Hospital nodes", str(len(d["nodes"])), ", ".join(v["name"] for v in d["nodes"].values()))
+        tile(c[1], "Pooled test AUC (binned)", f"{h['auc_binned']:.3f}", f"F1 {h['f1']:.3f} at threshold {d['threshold']:.2f}")
+        tile(c[2], "Sent over HTTP", f"{d['bytes_over_http'] / 1e6:.2f} MB", f"{d['rounds']} rounds, {d['aggregator']}")
+        tile(c[3], "Patient rows sent", "none (by design)", "nodes expose only /info, /train, /evaluate, /ledger")
+        st.caption("Run with `python experiments/run_distributed_local.py` or `docker compose up --build` "
+                   "(hospitals on an internal network with no internet access).")
+    else:
+        st.info("No distributed run yet: `python experiments/run_distributed_local.py`.")
+    f = load("flower_run")
+    st.subheader("Flower + Opacus + PyTorch port")
+    if f:
+        st.caption(f["description"])
+        rows = []
+        for k, v in f["runs"].items():
+            eps = v.get("final_epsilon") or {}
+            cross = v.get("epsilon_cross_check_medfed") or {}
+            rows.append({"run": k, "framework": v.get("framework"), "common-test AUC": v["common_test"]["auc"],
+                         "max ε (Opacus)": max(eps.values()) if eps else None,
+                         "max ε (medfed accountant)": max(cross.values()) if cross else None,
+                         "seconds": v["seconds"]})
+        st.dataframe(pd.DataFrame(rows).style.format(precision=3, na_rep="—"), hide_index=True,
+                     use_container_width=True)
+        st.caption("Two independent privacy accountants (Opacus and Google dp-accounting) agree closely on ε "
+                   "for the same sampling rate, noise and steps.")
+    else:
+        st.info("No Flower run yet: see README, 'Flower / Opacus port'.")
+
+
 PAGES = {"Overview": page_overview, "Training": page_training, "Privacy": page_privacy,
          "Security & Attack Lab": page_security, "Analytics / Consensus": page_analytics,
-         "Governance": page_governance}
+         "Governance": page_governance, "Deployment": page_deployment}
 
 with st.sidebar:
     st.header("🩺 MedFederate")

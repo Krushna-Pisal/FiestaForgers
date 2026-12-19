@@ -1,0 +1,42 @@
+# One container per simulated hospital. Hospitals sit on an INTERNAL network
+# (no internet, not published to the host); only the coordinator can reach them.
+#   docker compose up --build            -> trains over HTTP, then serves API + dashboard
+#   http://localhost:8501  dashboard     http://localhost:8000/docs  API
+x-node: &node
+  build: .
+  command: ["uvicorn", "medfed.node:app", "--host", "0.0.0.0", "--port", "8000"]
+  networks: [federation]
+  restart: unless-stopped
+
+services:
+  hospital-0: { <<: *node, environment: { HOSPITAL_ID: "0", SEED: "0" } }
+  hospital-1: { <<: *node, environment: { HOSPITAL_ID: "1", SEED: "0" } }
+  hospital-2: { <<: *node, environment: { HOSPITAL_ID: "2", SEED: "0" } }
+  hospital-3: { <<: *node, environment: { HOSPITAL_ID: "3", SEED: "0" } }
+
+  coordinator:
+    build: .
+    depends_on: [hospital-0, hospital-1, hospital-2, hospital-3]
+    environment:
+      NODES: "http://hospital-0:8000 http://hospital-1:8000 http://hospital-2:8000 http://hospital-3:8000"
+    command: ["python", "experiments/coordinator.py", "--rounds", "10", "--aggregator", "trust"]
+    volumes: ["./results:/app/results"]
+    networks: [federation]
+    restart: "no"
+
+  api:
+    build: .
+    ports: ["8000:8000"]
+    volumes: ["./results:/app/results"]
+    networks: [public]
+
+  dashboard:
+    build: .
+    command: ["streamlit", "run", "dashboard/app.py", "--server.address", "0.0.0.0", "--server.headless", "true"]
+    ports: ["8501:8501"]
+    volumes: ["./results:/app/results"]
+    networks: [public]
+
+networks:
+  federation: { internal: true }
+  public: {}
