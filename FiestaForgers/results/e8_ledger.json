@@ -1,0 +1,1190 @@
+{
+ "description": "Each hospital has an epsilon budget. Before every round the ledger projects the spend; a hospital whose projection exceeds its limit is blocked (budget_exhausted). Halfway through, the ledger is reloaded from disk to show that spend persists across restarts.",
+ "sigma": 1.5,
+ "limits": {
+  "CityCare": 10.0,
+  "RuralHealth": 10.0,
+  "HeartFirst": 10.0,
+  "MediPlus": 10.0
+ },
+ "delta": 1e-05,
+ "warn_frac": 0.8,
+ "hospitals": {
+  "0": "CityCare",
+  "1": "RuralHealth",
+  "2": "HeartFirst",
+  "3": "MediPlus"
+ },
+ "persistence_check": {
+  "round": 13,
+  "eps_before": {
+   "0": 5.585987702949337,
+   "1": 8.154331089335415,
+   "2": 6.9885292688314,
+   "3": 6.18277413671648
+  },
+  "eps_after_reload": {
+   "0": 5.585987702949337,
+   "1": 8.154331089335415,
+   "2": 6.9885292688314,
+   "3": 6.18277413671648
+  }
+ },
+ "timeline": [
+  {
+   "round": 1,
+   "auc": 0.8580946509617351,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "status": {
+    "CityCare": {
+     "hospital": 0,
+     "epsilon": 1.6786991962719724,
+     "limit": 10.0,
+     "remaining": 8.321300803728027,
+     "state": "ok",
+     "steps": 51
+    },
+    "RuralHealth": {
+     "hospital": 1,
+     "epsilon": 2.4825341246531107,
+     "limit": 10.0,
+     "remaining": 7.51746587534689,
+     "state": "ok",
+     "steps": 24
+    },
+    "HeartFirst": {
+     "hospital": 2,
+     "epsilon": 2.1216626684082556,
+     "limit": 10.0,
+     "remaining": 7.878337331591744,
+     "state": "ok",
+     "steps": 33
+    },
+    "MediPlus": {
+     "hospital": 3,
+     "epsilon": 1.8677696625094755,
+     "limit": 10.0,
+     "remaining": 8.132230337490524,
+     "state": "ok",
+     "steps": 42
+    }
+   }
+  },
+  {
+   "round": 2,
+   "auc": 0.8770997250702893,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "status": {
+    "CityCare": {
+     "hospital": 0,
+     "epsilon": 2.269695746077406,
+     "limit": 10.0,
+     "remaining": 7.7303042539225935,
+     "state": "ok",
+     "steps": 102
+    },
+    "RuralHealth": {
+     "hospital": 1,
+     "epsilon": 3.3318421900757205,
+     "limit": 10.0,
+     "remaining": 6.6681578099242795,
+     "state": "ok",
+     "steps": 48
+    },
+    "HeartFirst": {
+     "hospital": 2,
+     "epsilon": 2.8537026425767094,
+     "limit": 10.0,
+     "remaining": 7.146297357423291,
+     "state": "ok",
+     "steps": 66
+    },
+    "MediPlus": {
+     "hospital": 3,
+     "epsilon": 2.5187550632848352,
+     "limit": 10.0,
+     "remaining": 7.481244936715164,
+     "state": "ok",
+     "steps": 84
+    }
+   }
+  },
+  {
+   "round": 3,
+   "auc": 0.8850733612933425,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "status": {
+    "CityCare": {
+     "hospital": 0,
+     "epsilon": 2.746312601084331,
+     "limit": 10.0,
+     "remaining": 7.25368739891567,
+     "state": "ok",
+     "steps": 153
+    },
+    "RuralHealth": {
+     "hospital": 1,
+     "epsilon": 4.016286756748624,
+     "limit": 10.0,
+     "remaining": 5.983713243251376,
+     "state": "ok",
+     "steps": 72
+    },
+    "HeartFirst": {
+     "hospital": 2,
+     "epsilon": 3.443776716261025,
+     "limit": 10.0,
+     "remaining": 6.556223283738975,
+     "state": "ok",
+     "steps": 99
+    },
+    "MediPlus": {
+     "hospital": 3,
+     "epsilon": 3.043594214436995,
+     "limit": 10.0,
+     "remaining": 6.956405785563005,
+     "state": "ok",
+     "steps": 126
+    }
+   }
+  },
+  {
+   "round": 4,
+   "auc": 0.8869121937398227,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "status": {
+    "CityCare": {
+     "hospital": 0,
+     "epsilon": 3.1602112229862755,
+     "limit": 10.0,
+     "remaining": 6.839788777013725,
+     "state": "ok",
+     "steps": 204
+    },
+    "RuralHealth": {
+     "hospital": 1,
+     "epsilon": 4.613309032239772,
+     "limit": 10.0,
+     "remaining": 5.386690967760228,
+     "state": "ok",
+     "steps": 96
+    },
+    "HeartFirst": {
+     "hospital": 2,
+     "epsilon": 3.9575204432651003,
+     "limit": 10.0,
+     "remaining": 6.0424795567349,
+     "state": "ok",
+     "steps": 132
+    },
+    "MediPlus": {
+     "hospital": 3,
+     "epsilon": 3.500049986083506,
+     "limit": 10.0,
+     "remaining": 6.499950013916494,
+     "state": "ok",
+     "steps": 168
+    }
+   }
+  },
+  {
+   "round": 5,
+   "auc": 0.8881490660796518,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "status": {
+    "CityCare": {
+     "hospital": 0,
+     "epsilon": 3.5331944852404895,
+     "limit": 10.0,
+     "remaining": 6.4668055147595105,
+     "state": "ok",
+     "steps": 255
+    },
+    "RuralHealth": {
+     "hospital": 1,
+     "epsilon": 5.152802296919436,
+     "limit": 10.0,
+     "remaining": 4.847197703080564,
+     "state": "ok",
+     "steps": 120
+    },
+    "HeartFirst": {
+     "hospital": 2,
+     "epsilon": 4.4210339440561555,
+     "limit": 10.0,
+     "remaining": 5.5789660559438445,
+     "state": "ok",
+     "steps": 165
+    },
+    "MediPlus": {
+     "hospital": 3,
+     "epsilon": 3.911642440375496,
+     "limit": 10.0,
+     "remaining": 6.088357559624503,
+     "state": "ok",
+     "steps": 210
+    }
+   }
+  },
+  {
+   "round": 6,
+   "auc": 0.8889207166646428,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "status": {
+    "CityCare": {
+     "hospital": 0,
+     "epsilon": 3.87659694400027,
+     "limit": 10.0,
+     "remaining": 6.12340305599973,
+     "state": "ok",
+     "steps": 306
+    },
+    "RuralHealth": {
+     "hospital": 1,
+     "epsilon": 5.649639083667912,
+     "limit": 10.0,
+     "remaining": 4.350360916332088,
+     "state": "ok",
+     "steps": 144
+    },
+    "HeartFirst": {
+     "hospital": 2,
+     "epsilon": 4.84924881803089,
+     "limit": 10.0,
+     "remaining": 5.15075118196911,
+     "state": "ok",
+     "steps": 198
+    },
+    "MediPlus": {
+     "hospital": 3,
+     "epsilon": 4.290996686867848,
+     "limit": 10.0,
+     "remaining": 5.709003313132152,
+     "state": "ok",
+     "steps": 252
+    }
+   }
+  },
+  {
+   "round": 7,
+   "auc": 0.8891153158370515,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "status": {
+    "CityCare": {
+     "hospital": 0,
+     "epsilon": 4.197557375051165,
+     "limit": 10.0,
+     "remaining": 5.802442624948835,
+     "state": "ok",
+     "steps": 357
+    },
+    "RuralHealth": {
+     "hospital": 1,
+     "epsilon": 6.1156168744966335,
+     "limit": 10.0,
+     "remaining": 3.8843831255033665,
+     "state": "ok",
+     "steps": 168
+    },
+    "HeartFirst": {
+     "hospital": 2,
+     "epsilon": 5.249670495373536,
+     "limit": 10.0,
+     "remaining": 4.750329504626464,
+     "state": "ok",
+     "steps": 231
+    },
+    "MediPlus": {
+     "hospital": 3,
+     "epsilon": 4.645641704474066,
+     "limit": 10.0,
+     "remaining": 5.354358295525934,
+     "state": "ok",
+     "steps": 294
+    }
+   }
+  },
+  {
+   "round": 8,
+   "auc": 0.889058233413145,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "status": {
+    "CityCare": {
+     "hospital": 0,
+     "epsilon": 4.5004229937737925,
+     "limit": 10.0,
+     "remaining": 5.4995770062262075,
+     "state": "ok",
+     "steps": 408
+    },
+    "RuralHealth": {
+     "hospital": 1,
+     "epsilon": 6.556227929112818,
+     "limit": 10.0,
+     "remaining": 3.4437720708871824,
+     "state": "ok",
+     "steps": 192
+    },
+    "HeartFirst": {
+     "hospital": 2,
+     "epsilon": 5.628144373214243,
+     "limit": 10.0,
+     "remaining": 4.371855626785757,
+     "state": "ok",
+     "steps": 264
+    },
+    "MediPlus": {
+     "hospital": 3,
+     "epsilon": 4.980880923224065,
+     "limit": 10.0,
+     "remaining": 5.019119076775935,
+     "state": "ok",
+     "steps": 336
+    }
+   }
+  },
+  {
+   "round": 9,
+   "auc": 0.8885478646503078,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "status": {
+    "CityCare": {
+     "hospital": 0,
+     "epsilon": 4.788542966662897,
+     "limit": 10.0,
+     "remaining": 5.211457033337103,
+     "state": "ok",
+     "steps": 459
+    },
+    "RuralHealth": {
+     "hospital": 1,
+     "epsilon": 6.981529443170893,
+     "limit": 10.0,
+     "remaining": 3.018470556829107,
+     "state": "ok",
+     "steps": 216
+    },
+    "HeartFirst": {
+     "hospital": 2,
+     "epsilon": 5.988864315117598,
+     "limit": 10.0,
+     "remaining": 4.011135684882402,
+     "state": "ok",
+     "steps": 297
+    },
+    "MediPlus": {
+     "hospital": 3,
+     "epsilon": 5.3002936449872,
+     "limit": 10.0,
+     "remaining": 4.6997063550128,
+     "state": "ok",
+     "steps": 378
+    }
+   }
+  },
+  {
+   "round": 10,
+   "auc": 0.8880177765046667,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "status": {
+    "CityCare": {
+     "hospital": 0,
+     "epsilon": 5.064609557893501,
+     "limit": 10.0,
+     "remaining": 4.935390442106499,
+     "state": "ok",
+     "steps": 510
+    },
+    "RuralHealth": {
+     "hospital": 1,
+     "epsilon": 7.387790073940591,
+     "limit": 10.0,
+     "remaining": 2.6122099260594087,
+     "state": "ok",
+     "steps": 240
+    },
+    "HeartFirst": {
+     "hospital": 2,
+     "epsilon": 6.333773812521732,
+     "limit": 10.0,
+     "remaining": 3.6662261874782676,
+     "state": "ok",
+     "steps": 330
+    },
+    "MediPlus": {
+     "hospital": 3,
+     "epsilon": 5.605051320351378,
+     "limit": 10.0,
+     "remaining": 4.394948679648622,
+     "state": "ok",
+     "steps": 420
+    }
+   }
+  },
+  {
+   "round": 11,
+   "auc": 0.8875831716862874,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "status": {
+    "CityCare": {
+     "hospital": 0,
+     "epsilon": 5.329609333366303,
+     "limit": 10.0,
+     "remaining": 4.670390666633697,
+     "state": "ok",
+     "steps": 561
+    },
+    "RuralHealth": {
+     "hospital": 1,
+     "epsilon": 7.777601335648424,
+     "limit": 10.0,
+     "remaining": 2.2223986643515756,
+     "state": "ok",
+     "steps": 264
+    },
+    "HeartFirst": {
+     "hospital": 2,
+     "epsilon": 6.665671907511802,
+     "limit": 10.0,
+     "remaining": 3.3343280924881977,
+     "state": "ok",
+     "steps": 363
+    },
+    "MediPlus": {
+     "hospital": 3,
+     "epsilon": 5.8991465887742205,
+     "limit": 10.0,
+     "remaining": 4.1008534112257795,
+     "state": "ok",
+     "steps": 462
+    }
+   }
+  },
+  {
+   "round": 12,
+   "auc": 0.8883558601335314,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "status": {
+    "CityCare": {
+     "hospital": 0,
+     "epsilon": 5.585987702949337,
+     "limit": 10.0,
+     "remaining": 4.414012297050663,
+     "state": "ok",
+     "steps": 612
+    },
+    "RuralHealth": {
+     "hospital": 1,
+     "epsilon": 8.154331089335415,
+     "limit": 10.0,
+     "remaining": 1.8456689106645854,
+     "state": "warning",
+     "steps": 288
+    },
+    "HeartFirst": {
+     "hospital": 2,
+     "epsilon": 6.9885292688314,
+     "limit": 10.0,
+     "remaining": 3.0114707311686004,
+     "state": "ok",
+     "steps": 396
+    },
+    "MediPlus": {
+     "hospital": 3,
+     "epsilon": 6.18277413671648,
+     "limit": 10.0,
+     "remaining": 3.81722586328352,
+     "state": "ok",
+     "steps": 504
+    }
+   }
+  },
+  {
+   "round": 13,
+   "auc": 0.8882064079691216,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "status": {
+    "CityCare": {
+     "hospital": 0,
+     "epsilon": 5.833440506928697,
+     "limit": 10.0,
+     "remaining": 4.166559493071303,
+     "state": "ok",
+     "steps": 663
+    },
+    "RuralHealth": {
+     "hospital": 1,
+     "epsilon": 8.519892616615973,
+     "limit": 10.0,
+     "remaining": 1.480107383384027,
+     "state": "warning",
+     "steps": 312
+    },
+    "HeartFirst": {
+     "hospital": 2,
+     "epsilon": 7.301267905852877,
+     "limit": 10.0,
+     "remaining": 2.6987320941471227,
+     "state": "ok",
+     "steps": 429
+    },
+    "MediPlus": {
+     "hospital": 3,
+     "epsilon": 6.457230263401826,
+     "limit": 10.0,
+     "remaining": 3.5427697365981743,
+     "state": "ok",
+     "steps": 546
+    }
+   }
+  },
+  {
+   "round": 14,
+   "auc": 0.8883522276156464,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "status": {
+    "CityCare": {
+     "hospital": 0,
+     "epsilon": 6.0737932308376195,
+     "limit": 10.0,
+     "remaining": 3.9262067691623805,
+     "state": "ok",
+     "steps": 714
+    },
+    "RuralHealth": {
+     "hospital": 1,
+     "epsilon": 8.872453113626356,
+     "limit": 10.0,
+     "remaining": 1.1275468863736435,
+     "state": "warning",
+     "steps": 336
+    },
+    "HeartFirst": {
+     "hospital": 2,
+     "epsilon": 7.605157682752694,
+     "limit": 10.0,
+     "remaining": 2.3948423172473063,
+     "state": "ok",
+     "steps": 462
+    },
+    "MediPlus": {
+     "hospital": 3,
+     "epsilon": 6.724109477957594,
+     "limit": 10.0,
+     "remaining": 3.275890522042406,
+     "state": "ok",
+     "steps": 588
+    }
+   }
+  },
+  {
+   "round": 15,
+   "auc": 0.8886044281430879,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "status": {
+    "CityCare": {
+     "hospital": 0,
+     "epsilon": 6.307859136724752,
+     "limit": 10.0,
+     "remaining": 3.692140863275248,
+     "state": "ok",
+     "steps": 765
+    },
+    "RuralHealth": {
+     "hospital": 1,
+     "epsilon": 9.216538860916438,
+     "limit": 10.0,
+     "remaining": 0.7834611390835615,
+     "state": "warning",
+     "steps": 360
+    },
+    "HeartFirst": {
+     "hospital": 2,
+     "epsilon": 7.90092625217174,
+     "limit": 10.0,
+     "remaining": 2.0990737478282604,
+     "state": "ok",
+     "steps": 495
+    },
+    "MediPlus": {
+     "hospital": 3,
+     "epsilon": 6.983841467180875,
+     "limit": 10.0,
+     "remaining": 3.0161585328191247,
+     "state": "ok",
+     "steps": 630
+    }
+   }
+  },
+  {
+   "round": 16,
+   "auc": 0.8894375720665602,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "status": {
+    "CityCare": {
+     "hospital": 0,
+     "epsilon": 6.536373663133986,
+     "limit": 10.0,
+     "remaining": 3.463626336866014,
+     "state": "ok",
+     "steps": 816
+    },
+    "RuralHealth": {
+     "hospital": 1,
+     "epsilon": 9.5548905612584,
+     "limit": 10.0,
+     "remaining": 0.4451094387415999,
+     "state": "warning",
+     "steps": 384
+    },
+    "HeartFirst": {
+     "hospital": 2,
+     "epsilon": 8.187744865056633,
+     "limit": 10.0,
+     "remaining": 1.812255134943367,
+     "state": "warning",
+     "steps": 528
+    },
+    "MediPlus": {
+     "hospital": 3,
+     "epsilon": 7.237575570216696,
+     "limit": 10.0,
+     "remaining": 2.7624244297833043,
+     "state": "ok",
+     "steps": 672
+    }
+   }
+  },
+  {
+   "round": 17,
+   "auc": 0.8890392924270305,
+   "participants": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "status": {
+    "CityCare": {
+     "hospital": 0,
+     "epsilon": 6.758702956225413,
+     "limit": 10.0,
+     "remaining": 3.241297043774587,
+     "state": "ok",
+     "steps": 867
+    },
+    "RuralHealth": {
+     "hospital": 1,
+     "epsilon": 9.881461872859964,
+     "limit": 10.0,
+     "remaining": 0.11853812714003631,
+     "state": "warning",
+     "steps": 408
+    },
+    "HeartFirst": {
+     "hospital": 2,
+     "epsilon": 8.468870155780593,
+     "limit": 10.0,
+     "remaining": 1.5311298442194072,
+     "state": "warning",
+     "steps": 561
+    },
+    "MediPlus": {
+     "hospital": 3,
+     "epsilon": 7.485604072301365,
+     "limit": 10.0,
+     "remaining": 2.5143959276986347,
+     "state": "ok",
+     "steps": 714
+    }
+   }
+  },
+  {
+   "round": 18,
+   "auc": 0.8877357374374558,
+   "participants": [
+    0,
+    2,
+    3
+   ],
+   "status": {
+    "CityCare": {
+     "hospital": 0,
+     "epsilon": 6.976163288229641,
+     "limit": 10.0,
+     "remaining": 3.0238367117703593,
+     "state": "ok",
+     "steps": 918
+    },
+    "RuralHealth": {
+     "hospital": 1,
+     "epsilon": 9.881461872859964,
+     "limit": 10.0,
+     "remaining": 0.11853812714003631,
+     "state": "warning",
+     "steps": 408
+    },
+    "HeartFirst": {
+     "hospital": 2,
+     "epsilon": 8.74541588482835,
+     "limit": 10.0,
+     "remaining": 1.2545841151716495,
+     "state": "warning",
+     "steps": 594
+    },
+    "MediPlus": {
+     "hospital": 3,
+     "epsilon": 7.729105442059531,
+     "limit": 10.0,
+     "remaining": 2.270894557940469,
+     "state": "ok",
+     "steps": 756
+    }
+   }
+  },
+  {
+   "round": 19,
+   "auc": 0.887681768600308,
+   "participants": [
+    0,
+    2,
+    3
+   ],
+   "status": {
+    "CityCare": {
+     "hospital": 0,
+     "epsilon": 7.190551376198185,
+     "limit": 10.0,
+     "remaining": 2.8094486238018153,
+     "state": "ok",
+     "steps": 969
+    },
+    "RuralHealth": {
+     "hospital": 1,
+     "epsilon": 9.881461872859964,
+     "limit": 10.0,
+     "remaining": 0.11853812714003631,
+     "state": "warning",
+     "steps": 408
+    },
+    "HeartFirst": {
+     "hospital": 2,
+     "epsilon": 9.013241935096001,
+     "limit": 10.0,
+     "remaining": 0.9867580649039986,
+     "state": "warning",
+     "steps": 627
+    },
+    "MediPlus": {
+     "hospital": 3,
+     "epsilon": 7.9660336493469455,
+     "limit": 10.0,
+     "remaining": 2.0339663506530545,
+     "state": "ok",
+     "steps": 798
+    }
+   }
+  },
+  {
+   "round": 20,
+   "auc": 0.8869555244888789,
+   "participants": [
+    0,
+    2,
+    3
+   ],
+   "status": {
+    "CityCare": {
+     "hospital": 0,
+     "epsilon": 7.400348489554905,
+     "limit": 10.0,
+     "remaining": 2.599651510445095,
+     "state": "ok",
+     "steps": 1020
+    },
+    "RuralHealth": {
+     "hospital": 1,
+     "epsilon": 9.881461872859964,
+     "limit": 10.0,
+     "remaining": 0.11853812714003631,
+     "state": "warning",
+     "steps": 408
+    },
+    "HeartFirst": {
+     "hospital": 2,
+     "epsilon": 9.279484656628764,
+     "limit": 10.0,
+     "remaining": 0.7205153433712361,
+     "state": "warning",
+     "steps": 660
+    },
+    "MediPlus": {
+     "hospital": 3,
+     "epsilon": 8.198861034399798,
+     "limit": 10.0,
+     "remaining": 1.8011389656002024,
+     "state": "warning",
+     "steps": 840
+    }
+   }
+  },
+  {
+   "round": 21,
+   "auc": 0.8870538619373359,
+   "participants": [
+    0,
+    2,
+    3
+   ],
+   "status": {
+    "CityCare": {
+     "hospital": 0,
+     "epsilon": 7.6055957423489335,
+     "limit": 10.0,
+     "remaining": 2.3944042576510665,
+     "state": "ok",
+     "steps": 1071
+    },
+    "RuralHealth": {
+     "hospital": 1,
+     "epsilon": 9.881461872859964,
+     "limit": 10.0,
+     "remaining": 0.11853812714003631,
+     "state": "warning",
+     "steps": 408
+    },
+    "HeartFirst": {
+     "hospital": 2,
+     "epsilon": 9.53718340463929,
+     "limit": 10.0,
+     "remaining": 0.4628165953607102,
+     "state": "warning",
+     "steps": 693
+    },
+    "MediPlus": {
+     "hospital": 3,
+     "epsilon": 8.428306136535593,
+     "limit": 10.0,
+     "remaining": 1.5716938634644073,
+     "state": "warning",
+     "steps": 882
+    }
+   }
+  },
+  {
+   "round": 22,
+   "auc": 0.8878447129740046,
+   "participants": [
+    0,
+    2,
+    3
+   ],
+   "status": {
+    "CityCare": {
+     "hospital": 0,
+     "epsilon": 7.809043589731138,
+     "limit": 10.0,
+     "remaining": 2.1909564102688623,
+     "state": "ok",
+     "steps": 1122
+    },
+    "RuralHealth": {
+     "hospital": 1,
+     "epsilon": 9.881461872859964,
+     "limit": 10.0,
+     "remaining": 0.11853812714003631,
+     "state": "warning",
+     "steps": 408
+    },
+    "HeartFirst": {
+     "hospital": 2,
+     "epsilon": 9.794882152649818,
+     "limit": 10.0,
+     "remaining": 0.20511784735018246,
+     "state": "warning",
+     "steps": 726
+    },
+    "MediPlus": {
+     "hospital": 3,
+     "epsilon": 8.652106789123867,
+     "limit": 10.0,
+     "remaining": 1.3478932108761335,
+     "state": "warning",
+     "steps": 924
+    }
+   }
+  },
+  {
+   "round": 23,
+   "auc": 0.887816950158741,
+   "participants": [
+    0,
+    3
+   ],
+   "status": {
+    "CityCare": {
+     "hospital": 0,
+     "epsilon": 8.006527493315005,
+     "limit": 10.0,
+     "remaining": 1.993472506684995,
+     "state": "warning",
+     "steps": 1173
+    },
+    "RuralHealth": {
+     "hospital": 1,
+     "epsilon": 9.881461872859964,
+     "limit": 10.0,
+     "remaining": 0.11853812714003631,
+     "state": "warning",
+     "steps": 408
+    },
+    "HeartFirst": {
+     "hospital": 2,
+     "epsilon": 9.794882152649818,
+     "limit": 10.0,
+     "remaining": 0.20511784735018246,
+     "state": "warning",
+     "steps": 726
+    },
+    "MediPlus": {
+     "hospital": 3,
+     "epsilon": 8.874130153994557,
+     "limit": 10.0,
+     "remaining": 1.1258698460054433,
+     "state": "warning",
+     "steps": 966
+    }
+   }
+  },
+  {
+   "round": 24,
+   "auc": 0.8856270608052358,
+   "participants": [
+    0,
+    3
+   ],
+   "status": {
+    "CityCare": {
+     "hospital": 0,
+     "epsilon": 8.20336046343882,
+     "limit": 10.0,
+     "remaining": 1.7966395365611803,
+     "state": "warning",
+     "steps": 1224
+    },
+    "RuralHealth": {
+     "hospital": 1,
+     "epsilon": 9.881461872859964,
+     "limit": 10.0,
+     "remaining": 0.11853812714003631,
+     "state": "warning",
+     "steps": 408
+    },
+    "HeartFirst": {
+     "hospital": 2,
+     "epsilon": 9.794882152649818,
+     "limit": 10.0,
+     "remaining": 0.20511784735018246,
+     "state": "warning",
+     "steps": 726
+    },
+    "MediPlus": {
+     "hospital": 3,
+     "epsilon": 9.090781624642919,
+     "limit": 10.0,
+     "remaining": 0.9092183753570815,
+     "state": "warning",
+     "steps": 1008
+    }
+   }
+  }
+ ],
+ "events": [
+  {
+   "round": 18,
+   "hospital": 1,
+   "event": "budget_exhausted",
+   "epsilon": 9.881461872859964,
+   "limit": 10.0,
+   "hospital_name": "RuralHealth"
+  },
+  {
+   "round": 19,
+   "hospital": 1,
+   "event": "budget_exhausted",
+   "epsilon": 9.881461872859964,
+   "limit": 10.0,
+   "hospital_name": "RuralHealth"
+  },
+  {
+   "round": 20,
+   "hospital": 1,
+   "event": "budget_exhausted",
+   "epsilon": 9.881461872859964,
+   "limit": 10.0,
+   "hospital_name": "RuralHealth"
+  },
+  {
+   "round": 21,
+   "hospital": 1,
+   "event": "budget_exhausted",
+   "epsilon": 9.881461872859964,
+   "limit": 10.0,
+   "hospital_name": "RuralHealth"
+  },
+  {
+   "round": 22,
+   "hospital": 1,
+   "event": "budget_exhausted",
+   "epsilon": 9.881461872859964,
+   "limit": 10.0,
+   "hospital_name": "RuralHealth"
+  },
+  {
+   "round": 23,
+   "hospital": 1,
+   "event": "budget_exhausted",
+   "epsilon": 9.881461872859964,
+   "limit": 10.0,
+   "hospital_name": "RuralHealth"
+  },
+  {
+   "round": 23,
+   "hospital": 2,
+   "event": "budget_exhausted",
+   "epsilon": 9.794882152649818,
+   "limit": 10.0,
+   "hospital_name": "HeartFirst"
+  },
+  {
+   "round": 24,
+   "hospital": 1,
+   "event": "budget_exhausted",
+   "epsilon": 9.881461872859964,
+   "limit": 10.0,
+   "hospital_name": "RuralHealth"
+  },
+  {
+   "round": 24,
+   "hospital": 2,
+   "event": "budget_exhausted",
+   "epsilon": 9.794882152649818,
+   "limit": 10.0,
+   "hospital_name": "HeartFirst"
+  }
+ ],
+ "final": {
+  "CityCare": {
+   "hospital": 0,
+   "epsilon": 8.20336046343882,
+   "limit": 10.0,
+   "remaining": 1.7966395365611803,
+   "state": "warning",
+   "steps": 1224
+  },
+  "RuralHealth": {
+   "hospital": 1,
+   "epsilon": 9.881461872859964,
+   "limit": 10.0,
+   "remaining": 0.11853812714003631,
+   "state": "warning",
+   "steps": 408
+  },
+  "HeartFirst": {
+   "hospital": 2,
+   "epsilon": 9.794882152649818,
+   "limit": 10.0,
+   "remaining": 0.20511784735018246,
+   "state": "warning",
+   "steps": 726
+  },
+  "MediPlus": {
+   "hospital": 3,
+   "epsilon": 9.090781624642919,
+   "limit": 10.0,
+   "remaining": 0.9092183753570815,
+   "state": "warning",
+   "steps": 1008
+  }
+ }
+}
