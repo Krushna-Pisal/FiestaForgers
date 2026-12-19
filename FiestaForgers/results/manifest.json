@@ -1,16 +1,19 @@
 {
  "timings_seconds": {
-  "E1": 6.1,
-  "E2": 25.6,
-  "E3": 12.2,
-  "E4": 75.7,
-  "E5": 5.9,
-  "E6": 11.6,
-  "E7": 2.8,
-  "E8": 18.6,
-  "E9": 1.3
+  "E1": 5.5,
+  "E2": 23.1,
+  "E3": 10.0,
+  "E4": 71.7,
+  "E4B": 20.3,
+  "E5": 8.0,
+  "E6": 35.0,
+  "E7": 5.0,
+  "E8": 20.3,
+  "E9": 1.0,
+  "E10": 4.0,
+  "E11": 5.0
  },
- "generated_unix": 1797677749.9379985,
+ "generated_unix": 1797685705.8115444,
  "quick": false,
  "seeds": [
   0,
@@ -23,18 +26,22 @@
  "data": "SYNTHETIC",
  "disclaimer": "Experimental risk estimates on SYNTHETIC data. Decision support only - not a diagnosis; requires qualified clinician review and clinical validation.",
  "files": [
+  "distributed_run.json",
+  "e10_calibration.json",
+  "e11_client_selection.json",
   "e1_baselines.json",
   "e2_privacy_utility.json",
   "e3_membership_inference.json",
   "e4_attack_matrix.json",
+  "e4b_trust_holdout.json",
   "e5_convergence.json",
   "e6_communication.json",
   "e7_analytics.json",
   "e8_ledger.json",
   "e9_governance.json",
+  "flower_run.json",
   "ledger.json",
   "ledger_demo_state.json",
-  "manifest.json",
   "passport.json"
  ]
 }

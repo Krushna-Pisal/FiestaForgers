@@ -2,11 +2,16 @@ numpy
 scipy
 scikit-learn
 pandas
-dp-accounting
 fastapi
 uvicorn
+httpx
 streamlit
 plotly
 pytest
-# NOTE: dp-accounting 0.7.0 pins typing-extensions~=4.9, which breaks pydantic/streamlit.
-# After installing, run:  pip install -U "typing-extensions>=4.14.1"   (dp-accounting works fine with it)
+# Runtime dependencies of dp-accounting. dp-accounting itself is installed with
+# --no-deps (see requirements-dp.txt) because it pins typing-extensions~=4.9,
+# which conflicts with pydantic/streamlit and sends pip into long backtracking.
+absl-py
+attrs
+dm-tree
+mpmath

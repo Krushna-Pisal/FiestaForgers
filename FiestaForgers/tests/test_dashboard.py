@@ -4,7 +4,7 @@ import os
 import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PAGES = ["Overview", "Training", "Privacy", "Security & Attack Lab", "Analytics / Consensus", "Governance"]
+PAGES = ["Overview", "Training", "Privacy", "Security & Attack Lab", "Analytics / Consensus", "Governance", "Deployment"]
 
 
 @pytest.mark.parametrize("page", PAGES)

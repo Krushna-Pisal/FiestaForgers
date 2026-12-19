@@ -26,6 +26,7 @@ from medfed.fl import AGGREGATORS, ClientConfig, run_federation  # noqa: E402
 from medfed.governance import verify_passport  # noqa: E402
 from medfed.model import MLP  # noqa: E402
 from medfed.privacy import PrivacyLedger  # noqa: E402
+from medfed.trust import TrustEngine  # noqa: E402
 
 
 def results_dir() -> str:
@@ -64,7 +65,7 @@ def get_result(name: str):
 
 
 # ------------------------------------------------------------------ attack lab
-DEFENSES = {"fedavg": {}, "median": {}, "trimmed_mean": {}, "clip_fedavg": {}, "trust": {},
+DEFENSES = {"fedavg": {}, "median": {}, "trimmed_mean": {}, "clip_fedavg": {}, "trust": {}, "trust_v1": {},
             "guard": {"guard": True}, "secure_agg": {"secure": True}}
 
 
@@ -91,6 +92,8 @@ def run_attack(req: AttackRequest):
         spec = AttackSpec(req.attack, (req.attacker,) if req.attack != "none" else (), req.scale)
     kw = dict(DEFENSES[req.defense])
     agg = req.defense if req.defense in AGGREGATORS else "fedavg"
+    if req.defense == "trust_v1":
+        agg, kw = "trust", {"trust": TrustEngine(version="v1")}
     r = run_federation(hs, model, req.rounds, ClientConfig(), aggregator=agg, attack=spec,
                        seed=req.seed, eval_set=(Xc, yc), **kw)
     final = metrics_at(model.predict_proba(r["theta"], Xc), yc)

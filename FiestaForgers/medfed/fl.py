@@ -101,7 +101,8 @@ def run_federation(hospitals, model: MLP, rounds: int = 20, cc: ClientConfig | N
                    ledger: PrivacyLedger | None = None, seed: int = 0, quantize: bool = False,
                    eval_set=None, guard: bool = False, guard_tol: float = 0.10,
                    trust: TrustEngine | None = None, theta0=None, registry=None,
-                   prox_mu: float | None = None) -> dict:
+                   prox_mu: float | None = None, select_k: int | None = None,
+                   selector=None) -> dict:
     cc = cc or ClientConfig()
     if aggregator == "fedprox" and cc.mu == 0:
         cc = ClientConfig(cc.epochs, cc.lr, cc.batch, prox_mu if prox_mu is not None else 0.05)
@@ -138,6 +139,10 @@ def run_federation(hospitals, model: MLP, rounds: int = 20, cc: ClientConfig | N
                                    "epsilon": ledger.epsilon(h.hid), "limit": ledger.limit(h.hid)})
                     continue
             active.append(h)
+        if select_k is not None and len(active) > select_k:
+            chosen = set(selector.select([h.hid for h in active], select_k, r)) if selector is not None \
+                else set(rng.choice([h.hid for h in active], select_k, replace=False).tolist())
+            active = [h for h in active if h.hid in chosen]
         if len(active) < 2:
             events.append({"round": r, "event": "quorum_lost"})
             hist.append({"round": r, "skipped": True})
@@ -206,6 +211,53 @@ def run_federation(hospitals, model: MLP, rounds: int = 20, cc: ClientConfig | N
 
     return {"theta": theta, "history": hist, "events": events, "bytes_total": int(bytes_total),
             "seconds": time.time() - t_start, "trust": trust, "ledger": ledger}
+
+
+class RepresentationSelector:
+    """Server-side, representation-aware client selection.
+
+    Uses ONLY what hospitals release once at enrolment: Laplace-noised,
+    small-cell-suppressed histograms (age, and outcome counts). Each round it
+    greedily picks k hospitals whose pooled histogram is closest (Jensen-Shannon)
+    to the whole network's, starting from the most "stale" hospital so nobody is
+    starved. Random selection is the baseline."""
+
+    def __init__(self, hospitals, eps: float = 1.0, seed: int = 0, stale_weight: float = 0.02):
+        from .analytics import shared_hist
+        rng = np.random.default_rng(seed)
+        self.h = {}
+        for h in hospitals:
+            age = shared_hist(h.raw_train[:, 0], 25, 90, bins=12, eps=eps, rng=rng)
+            lab = np.maximum(np.bincount(h.y_train.astype(int), minlength=2)
+                             + rng.laplace(0, 1 / eps, 2), 0)
+            # outcome mix scaled to the same mass as the age histogram, so both count equally
+            self.h[h.hid] = np.concatenate([age, lab / max(lab.sum(), 1) * age.sum()])
+        self.target = sum(self.h.values())
+        self.last = {hid: 0 for hid in self.h}
+        self.stale_weight = stale_weight
+        self.counts = {hid: 0 for hid in self.h}
+
+    @staticmethod
+    def _js(a, b):
+        from scipy.spatial.distance import jensenshannon
+        return float(jensenshannon(a + 1e-6, b + 1e-6) ** 2)
+
+    def divergence(self, ids) -> float:
+        """JS divergence between a cohort's pooled histogram and the network's."""
+        return self._js(sum(self.h[c] for c in ids), self.target)
+
+    def select(self, candidates, k, rnd):
+        pool = list(candidates)
+        first = max(pool, key=lambda c: (rnd - self.last[c], -c))
+        chosen = [first]; pool.remove(first)
+        while len(chosen) < k and pool:
+            cur = sum(self.h[c] for c in chosen)
+            best = min(pool, key=lambda c: self._js(cur + self.h[c], self.target)
+                       - self.stale_weight * (rnd - self.last[c]))
+            chosen.append(best); pool.remove(best)
+        for c in chosen:
+            self.last[c] = rnd; self.counts[c] += 1
+        return chosen
 
 
 def train_local_only(hospital, model: MLP, rounds: int, cc: ClientConfig, seed: int = 0, theta0=None):
