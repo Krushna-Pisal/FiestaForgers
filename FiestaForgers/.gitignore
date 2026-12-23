@@ -9,3 +9,12 @@ results/*.log
 results/flower_logs/
 results/node_logs/
 .claude/
+
+# kept local, not published: decks, pitch docs, demo video, assistant instructions
+CLAUDE.md
+docs/PITCH_DECK.md
+docs/deck/
+docs/video/
+*.pptx
+*.ppt
+*.docx
